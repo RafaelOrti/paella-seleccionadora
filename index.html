@@ -174,6 +174,7 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
 @keyframes mece{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
 .escena figcaption{padding:9px 12px;text-align:center;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:16px;border-top:2px solid var(--oro-osc)}
 .nombre-extra{display:block;font-family:"Cinzel Decorative",serif;font-weight:900;font-size:clamp(21px,5.4vw,27px);color:var(--granate);margin:2px 0 8px;line-height:1.15}
+.foto{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 /* 3D */
 #lienzo3d{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .con3d [data-hueco="paella"]{width:min(310px,78vw);height:200px;padding:0}
@@ -481,6 +482,9 @@ function pinta(){
   const tabla = el("div","tablas"); tabla.setAttribute("aria-hidden","true");
   figs.forEach((f, j) => { const s = el("span",null,f); s.style.animationDelay = (-j*.45) + "s"; tabla.appendChild(s); });
   esc.appendChild(tabla); esc.appendChild(el("figcaption",null,pie));
+  const foto = new Image(); foto.alt = pie; foto.className = "foto";
+  foto.onload = () => { if(tabla.parentNode) tabla.replaceWith(foto); };
+  foto.src = "img/" + modo + "-" + (i+1) + ".jpg";
   const caja = $("opciones"); caja.innerHTML = "";
   baraja(ops).forEach(([casa, t, ico]) => {
     const b = el("button","op"); b.type = "button";
