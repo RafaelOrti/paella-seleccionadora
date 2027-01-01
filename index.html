@@ -176,6 +176,12 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
 .nombre-extra{display:block;font-family:"Cinzel Decorative",serif;font-weight:900;font-size:clamp(21px,5.4vw,27px);color:var(--granate);margin:2px 0 8px;line-height:1.15}
 .foto{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .jugar{text-align:center;border:2px dashed var(--oro-osc);border-radius:12px;padding:16px 12px;margin:0 0 24px;background:rgba(255,255,255,.3)}
+.retrato{margin:0 0 14px}
+.retrato .tablas{height:176px}
+.retrato .tablas span:first-child{font-size:clamp(72px,21vw,100px)}
+.extra .ficha{text-align:left;margin:14px 0 0}
+.extra .ficha b{margin:0 0 2px}
+.extra .ficha li:last-child{border-bottom:0}
 /* 3D */
 #lienzo3d{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .con3d [data-hueco="paella"]{width:min(310px,78vw);height:200px;padding:0}
@@ -273,7 +279,7 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
       <a class="btn wa" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
       <button class="btn sec" id="copiar">Copiar resultado</button>
       <button class="btn sec" id="ver-leyenda2">📜 La leyenda</button>
-      <button class="btn sec" id="repetir">Repetir (la paella no olvida)</button>
+      <button class="btn sec" id="repetir">Reiniciar y repetir el test</button>
     </div>
   </div>
 </section>
@@ -563,12 +569,12 @@ const ESCENAS = {
   [["🍽️","🤤","🥖"],"La mesa está puesta. No toques nada todavía."],
   [["🥄","⚔️","🥄"],"Duelo de cucharas en el centro de la paella."]],
  ninot:[
-  [["🌊","⛰️","🌱","🏙️"],"No pienses. La paella ya lo sabe."],
-  [["☀️","🌙","⏰"],"Rápido, que se pasa el arroz."],
-  [["🔥","💧","🍚","💥"],"Una más, va, que no cuesta nada."],
-  [["🧵","🪡","👗"],"Visita al indumentarista."],
-  [["👻","😱","🏃"],"Simulacro de peligro."],
-  [["👶","📛","🎉"],"El bautizo. Después hay convite, claro."]]
+  [["🔥","😱","🧯"],"Simulacro de problema gordo."],
+  [["📍","🗓️","🤷"],"Última localización conocida."],
+  [["🍽️","🤤","🥖"],"Hora de comer. La única que respetas."],
+  [["🐢","🚜","🚗","🚗"],"Control de velocidad de la Guardia Civil."],
+  [["🗣️","💬","🙄"],"Lo que opinan de ti en el grupo de WhatsApp."],
+  [["🦸","✨","💪"],"Presentación oficial de superpoderes."]]
 };
 const CUCHARA = [
  ["¿Debajo de qué árbol te echarías la siesta?",[
@@ -612,54 +618,92 @@ const NUCLEOS = [
  "Lleva una ramita de romero en el núcleo: da buena suerte, salvo que te la tragues.",
  "Lleva un grano de garrofó en el núcleo: fuera de València nadie sabe qué es, y de ahí saca su poder."];
 const NINOT = [
- ["Elige sin pensar:",[[0,"Mar","🌊"],[1,"Montaña","⛰️"],[2,"Huerta","🌱"],[3,"Ciudad","🏙️"]]],
- ["Otra vez, rápido:",[[0,"Día","☀️"],[1,"Noche","🌙"],[2,"Siesta","😴"],[3,"Madrugada","🌅"]]],
- ["Una más:",[[0,"Fuego","🔥"],[1,"Agua","💧"],[2,"Arroz","🍚"],[3,"Ruido","💥"]]],
- ["¿Qué lleva puesto tu ninot?",[
-  ["con blusón de fallero y pañuelo al cuello","Blusón de fallero y pañuelo al cuello.","👕"],
-  ["con gafas de sol y riñonera cruzada","Gafas de sol y riñonera cruzada.","🕶️"],
-  ["con una boina calada hasta las cejas","Una boina calada hasta las cejas.","🧢"],
-  ["con peineta y tres moños","Peineta y tres moños. Va a todas partes así.","👑"]]],
- ["Cuando hay peligro, ¿qué hace?",[
-  ["Ante el peligro, tira una traca y sale corriendo","Tira una traca y sale corriendo.","🧨"],
-  ["Ante el peligro, se hace el dormido hasta que pasa todo","Se hace el dormido hasta que pasa todo.","😴"],
-  ["Ante el peligro, invita al enemigo a almorzar y lo deja sin ganas de pelear","Invita al enemigo a almorzar. Nadie pelea después de un bocadillo así.","🥖"],
-  ["Ante el peligro, le da la chapa al enemigo hasta que se rinde","Le da la chapa al enemigo hasta que se rinde.","🗣️"]]],
- ["Y la última: ¿cómo lo vas a llamar?",[
-  ["Vicentet","Vicentet.","🧒"],
-  ["Amparito","Amparito.","👧"],
-  ["Batiste","Batiste, como el iaio.","👴"],
-  ["Xe","«Xe». Así viene cuando llamas a cualquiera.","📣"]]]
+ ["Hay un problema gordo. ¿Qué haces?",[
+  [[5,0,7],"Gritar más fuerte que el problema.","📢"],
+  [[1,10,11],"Explicar cómo lo arreglaría yo. Sin arreglarlo.","☝️"],
+  [[2,6,8],"Esperar tumbado a que se arregle solo.","🛋️"],
+  [[4,3,9],"Irme de fiesta. Mañana ja vorem.","🪩"]]],
+ ["¿Dónde se te encuentra un sábado?",[
+  [[2,10,1],"En el bar, en mi mesa de siempre.","🍺"],
+  [[6,3,7],"En la playa, sin mover un músculo.","🏖️"],
+  [[4,5,9],"De fiesta o en el casal, que viene a ser lo mismo.","🎆"],
+  [[8,11,0],"De recados: «voy y vengo en un momentet».","🚗"]]],
+ ["Tu relación con la comida:",[
+  [[0,8,10],"Nadie sale de mi casa sin repetir y sin táper.","🍲"],
+  [[1,11,5],"Yo la paella la hago mejor, pero hoy no me apetece.","🥘"],
+  [[7,2,4],"Me como lo tuyo en cuanto te despistas.","🥪"],
+  [[3,6,9],"Solo producto de primera. Yo soy producto de primera.","🦐"]]],
+ ["¿A qué velocidad vas por la vida?",[
+  [[8,10,6],"A veinte por hora y con cola detrás.","🐌"],
+  [[2,4,1],"A la justa para llegar a la barra.","🚶"],
+  [[5,7,11],"A toda mecha y sin mirar.","🚀"],
+  [[9,3,0],"A la que marque mi agenda, que la tengo llenísima.","📅"]]],
+ ["¿Qué te dicen siempre?",[
+  [[5,1,0],"«¡Baja la voz!»","🔊"],
+  [[6,2,4],"«¿Pero tú de qué vives?»","🤨"],
+  [[11,7,8],"«¡Quita eso de ahí!»","🚧"],
+  [[3,9,10],"«¿Tú no tienes nada mejor que hacer?»","🙄"]]],
+ ["Y la última. Tu superpoder:",[
+  [[7,2,1],"Aparecer justo cuando hay comida.","🍽️"],
+  [[10,0,11],"Tener razón siempre, aunque no la tenga.","⚖️"],
+  [[6,4,8],"Dormirme en cualquier sitio y postura.","😴"],
+  [[9,3,5],"Que todo el mundo me mire.","👀"]]]
 ];
-const GUARDIANES = [
- [["una gaviota ladrona de bocadillos","Lleva doscientos almuerzos robados y ningún remordimiento. Te protege de todo menos de ella misma."],
-  ["una medusa fosforita","Brilla en la oscuridad, como todo lo que sale de un parking. No tiene cerebro y aun así toma mejores decisiones que tú un sábado."],
-  ["un pulpo secándose al sol","Lleva tres semanas colgado de una caña en Dénia y dice que está «desconectando». Tiene ocho brazos y no mueve ni uno."],
-  ["una gamba roja de Dénia","Vale más que tu coche y lo sabe. No sale de casa por menos de doscientos euros el kilo."]],
- [["una cabra montesa","Se sube a sitios de los que luego no sabe bajar, como tú con las hipotecas. No respeta ni una valla."],
-  ["un búho","Lo ve todo, lo sabe todo y no dice nada. Sería el vecino perfecto."],
-  ["una lagartija","Inmóvil al sol desde abril. Si se le cae la cola, le da igual: ya saldrá otra. Toda una filosofía de vida."],
-  ["un jabalí","Entra en el bancal del vecino, se lo come todo y se va sin despedirse. Como tu primo en las comuniones."]],
- [["un burro","Sabe volver solo a casa, cosa que no pueden decir tus amigos. Es terco, pero casi siempre tiene razón."],
-  ["un rat penat","El del escudo de València, nada menos. Duerme boca abajo, solo sale de noche y lleva viviendo del cuento desde 1238."],
-  ["un gato de bancal","Gordo, con siete casas y siete nombres. Finge no conocerte hasta que abres una lata."],
-  ["un gallo","Canta a las cinco de la mañana, no porque haga falta, sino por fastidiar. Se cree el dueño del pueblo, y lo es."]],
- [["una paloma de la plaza del Ayuntamiento","No se asusta ni con la mascletà. Ha comido más churros y buñuelos que tú y te mira con superioridad."],
-  ["una cotorra","Grita más que tú y que tu tía juntas. Vino de fuera, ocupó todas las palmeras y ya es más valenciana que nadie."],
-  ["el perro del bar","No es de nadie y es de todos. No se levanta por nadie, pero aparece justo donde cae la longaniza."],
-  ["un caniche recién salido de la peluquería","Pesa tres kilos, lleva lazo y ha hecho retroceder a un pastor alemán."]]
+const NINOTS = [
+ {n:"La Iaia de la Zapatilla", r:["👵","🩴","💨"], juego:"👵",
+  d:"Lanza la zapatilla con precisión de dron militar y no ha fallado desde 1962. Te protege de todo, pero antes te pregunta si has comido, y da igual lo que contestes.",
+  p:"Zapatillazo teledirigido. Dobla esquinas y atraviesa puertas.", x:"Que le digas que no tienes hambre. Se queda en blanco.", g:"Grita «¡Iaiaaa!». Llega antes de que acabes la palabra, con un táper."},
+ {n:"El Cuñado Paellero", r:["🧔","☝️","🥘"], juego:"🧔",
+  d:"Sabe hacer la paella mejor que nadie y no la ha hecho nunca. Te protege explicándole al enemigo, con todo detalle, cómo debería estar atacando.",
+  p:"La chapa infinita. El enemigo se rinde por agotamiento.", x:"Que alguien le diga «pues hazla tú».", g:"No hace falta invocarlo. Ya está ahí, opinando."},
+ {n:"El Gos del Bar", r:["🐕","🍺","🌭"], juego:"🐕",
+  d:"No es de nadie y es de todos. Lleva treinta años debajo de la misma mesa y solo se levanta si cae un trozo de longaniza. Ha visto cosas que no puede contar.",
+  p:"Estar siempre en medio. El enemigo tropieza y se cae.", x:"La aspiradora y los lunes, que cierra el bar.", g:"Abre una bolsa de papas. Da igual dónde estés."},
+ {n:"La Gamba Roja de Dénia", r:["🦐","👑","💶"], juego:"🦐",
+  d:"Vale más que tu coche y lo sabe. No sale de casa por menos de doscientos euros el kilo y mira por encima del hombro al resto del marisco.",
+  p:"Arruinar al enemigo: la pide en un restaurante y no puede pagar la cuenta.", x:"La plancha. Es un tema del que prefiere no hablar.", g:"Di «¡La cuenta, por favor!» en voz alta. Aparece en la factura."},
+ {n:"El Rat Penat con Resaca", r:["🦇","🕶️","🥤"], juego:"🦇",
+  d:"El murciélago del escudo de València, pero un domingo por la mañana. Duerme boca abajo, pide que bajéis la persiana y jura que no vuelve a salir. Vuelve a salir.",
+  p:"Ve en la oscuridad. De día no ve nada, y tampoco le importa.", x:"Cualquier mascletà antes de las dos de la tarde.", g:"Susúrrale «¿sales esta noche?». Dirá que no y vendrá igual."},
+ {n:"El Pirotécnico Sordo", r:["👨‍🚒","🧨","🙉"], juego:"🧨",
+  d:"Cuarenta años disparando mascletàs. Contesta «¿QUÉ?» a todo, incluso a lo que no le has preguntado. Cree que el mundo está en silencio y que es un sitio muy tranquilo.",
+  p:"Terremoto final. También lo usa para abrir nueces.", x:"No oye venir el peligro. Ni el peligro, ni nada.", g:"No lo llames, no te oye. Hazle señas con un mechero."},
+ {n:"El Pulpo Seco de Dénia", r:["🐙","☀️","😴"], juego:"🐙",
+  d:"Lleva tres semanas colgado de una caña al sol y dice que está «desconectando». Tiene ocho brazos y no mueve ni uno. Es el ser más relajado del Mediterráneo.",
+  p:"Paciencia infinita. El enemigo se aburre de esperar y se va.", x:"La lluvia, que le arruina el tratamiento.", g:"No hace falta. Ya estaba ahí cuando llegaste."},
+ {n:"La Gaviota Ladrona de Bocadillos", r:["🐦","🥪","😈"], juego:"🐦",
+  d:"Doscientos almuerzos robados y ningún remordimiento. Ataca en picado, nunca sola y siempre cuando acabas de dar el primer bocado. Te protege de todo menos de ella misma.",
+  p:"Robo en picado. Desarma al enemigo y de paso le quita el almuerzo.", x:"Los táperes con tapa de rosca.", g:"Desenvuelve un bocadillo en la playa. Tienes tres segundos."},
+ {n:"El Tractorista a Veinte por Hora", r:["👨‍🌾","🚜","🚗","🚗"], juego:"🚜",
+  d:"Va por la nacional a veinte con cuarenta coches detrás y saluda a todos con la mano. No ha tenido prisa en su vida y no piensa empezar ahora.",
+  p:"Barrera móvil. Nadie te alcanza porque nadie consigue adelantarlo.", x:"Las rotondas. Entra, pero no se sabe cuándo sale.", g:"Ponte detrás de él con prisa. Aparecerá delante de ti, siempre."},
+ {n:"La Fallera Mayor Infantil que No Para de Saludar", r:["👧","👑","👋"], juego:"👧",
+  d:"Ocho años, tres moños y un saludo que no ha parado desde marzo. Sonríe tanto rato seguido que da un poco de miedo. Sus padres han vendido el coche para pagar el traje.",
+  p:"Saludo hipnótico. El enemigo saluda de vuelta y se le olvida a qué venía.", x:"Que se le deshaga un moño. Ahí se acaba todo.", g:"Aplaude. Sale de cualquier sitio, saludando."},
+ {n:"El Iaio que Mira Obras", r:["👴","🚧","🤔"], juego:"👴",
+  d:"Manos a la espalda, ocho horas al día delante de una zanja. Sabe más que el arquitecto, que el aparejador y que el alcalde, y se lo hace saber a los tres.",
+  p:"Mirada de desaprobación. El enemigo empieza a dudar de todas las decisiones de su vida.", x:"Las obras que terminan a tiempo. No ha visto ninguna.", g:"Pon una valla amarilla en cualquier acera. En diez minutos está ahí."},
+ {n:"El del «Un Momentet» en Doble Fila", r:["🚗","⚠️","🏃"], juego:"🚗",
+  d:"Deja el coche en doble fila «un momentet» y vuelve tres horas después con el pan. Está convencido de que los cuatro intermitentes lo vuelven invisible.",
+  p:"Bloqueo total. El enemigo no puede sacar el coche y se rinde.", x:"La grúa, su depredador natural.", g:"Toca el claxon cinco minutos. No viene, pero te desahogas."}
 ];
-const INVOCA = ["Se invoca gritando «¡Xe, au!» desde la orilla, con el agua por los tobillos.","Se invoca silbando con dos dedos, como los pastores. Si no sabes silbar, no viene.","Se invoca gritando «¡Mare meua!» con las manos en la cabeza.","Se invoca gritando «¡Nano, corre!» en mitad de un paso de cebra."];
-const LLEGADAS = ["Aparece envuelto en chispas y dejando olor a traca.","Llega empapado, como si viniera de la Albufera.","Huele a sofrito y todo el mundo lo sigue.","Anuncia su llegada con un petardazo que asusta hasta a los malos espíritus."];
 
 let claveActual = null;
-const EMOJI_NINOT = [["🐦","🪼","🐙","🦐"],["🐐","🦉","🦎","🐗"],["🐴","🦇","🐈","🐓"],["🕊️","🦜","🐕","🐩"]];
 function guarda(){
   try {
     const c = extras.cuchara, g = extras.ninot;
-    localStorage.setItem("terreta", JSON.stringify({casa: claveActual,
+    localStorage.setItem("terreta", JSON.stringify({casa: claveActual, puntos, ultima, extras,
       cuchara: c ? {titulo: c.titulo, estilo: c.estilo} : null,
-      ninot: g ? {titulo: g.titulo, emoji: g.emoji, nombre: g.nombre} : null}));
+      ninot: g ? {titulo: g.titulo, emoji: g.emoji} : null}));
+  } catch(e){}
+}
+function restaura(){
+  try {
+    const g = JSON.parse(localStorage.getItem("terreta") || "null");
+    if(!g || !CASAS[g.casa] || !g.puntos) return;
+    puntos = g.puntos; ultima = g.ultima || {T:-1,C:-1,E:-1,F:-1}; extras = g.extras || {};
+    modo = "casa"; lista = PREGUNTAS; i = PREGUNTAS.length;
+    resultado();
   } catch(e){}
 }
 function pintaExtras(){
@@ -667,7 +711,24 @@ function pintaExtras(){
   [["cuchara","🥄","Tu cuchara de palo","Elegir mi cuchara"],["ninot","🎭","Tu ninot guardián","Invocar mi ninot guardián"]].forEach(([k, ico, titulo, boton]) => {
     const d = el("div","extra");
     d.appendChild(el("span","dibujo",ico)); d.appendChild(el("b",null,titulo));
-    if(extras[k]){ d.appendChild(el("strong","nombre-extra",extras[k].titulo)); d.appendChild(el("p",null,extras[k].largo)); }
+    if(extras[k]){
+      const x = extras[k];
+      if(x.retrato){
+        const fig = el("figure","escena retrato"), tab = el("div","tablas"); tab.setAttribute("aria-hidden","true");
+        x.retrato.forEach((f, j) => { const s = el("span",null,f); s.style.animationDelay = (-j*.45) + "s"; tab.appendChild(s); });
+        fig.appendChild(tab);
+        const foto = new Image(); foto.alt = x.titulo; foto.className = "foto";
+        foto.onload = () => { if(tab.parentNode) tab.replaceWith(foto); };
+        foto.src = "img/ninot-retrato-" + x.id + ".jpg";
+        d.appendChild(fig);
+      }
+      d.appendChild(el("strong","nombre-extra",x.titulo)); d.appendChild(el("p",null,x.largo));
+      if(x.datos){
+        const ul = el("ul","ficha");
+        x.datos.forEach(([a, b]) => { const li = el("li"); li.appendChild(el("b",null,a)); li.appendChild(document.createTextNode(b)); ul.appendChild(li); });
+        d.appendChild(ul);
+      }
+    }
     else { const b = el("button","btn",boton); b.type = "button"; b.onclick = () => empiezaExtra(k); d.appendChild(b); }
     caja.appendChild(d);
   });
@@ -683,9 +744,13 @@ function finExtra(){
     extras.cuchara = {corto: "«" + nombre + "», de madera de " + madera, titulo: "«" + nombre + "»", estilo: e[2],
       largo: "Cuchara de madera de " + madera + ". " + desc + " " + NUCLEOS[e[1]]};
   } else {
-    const [g, desc] = GUARDIANES[e[0]][e[1]];
-    extras.ninot = {corto: g + " de nombre " + e[5], titulo: may(g), emoji: EMOJI_NINOT[e[0]][e[1]], nombre: e[5],
-      largo: may(e[3].replace(/^con /, "Va con ")) + " y se llama " + e[5] + ". " + desc + " " + LLEGADAS[e[2]] + " " + e[4] + ". " + INVOCA[e[0]]};
+    const pts = new Array(NINOTS.length).fill(0), ult = new Array(NINOTS.length).fill(-1);
+    e.forEach((g, q) => g.forEach(j => { pts[j]++; ult[j] = q; }));
+    let mejor = 0;
+    for(let j = 1; j < pts.length; j++) if(pts[j] > pts[mejor] || (pts[j] === pts[mejor] && (ult[j] > ult[mejor] || (ult[j] === ult[mejor] && Math.random() < .5)))) mejor = j;
+    const g = NINOTS[mejor];
+    extras.ninot = {corto: g.n, titulo: g.n, emoji: g.juego, id: mejor, retrato: g.r, largo: g.d,
+      datos: [["Poder", g.p], ["Punto débil", g.x], ["Cómo se invoca", g.g]]};
   }
   const ico = modo === "cuchara" ? "🥄" : "🎭";
   modo = "casa";
@@ -794,13 +859,18 @@ $("empezar2").onclick = empezar;
 $("ver-leyenda").onclick = verLeyenda;
 $("ver-leyenda2").onclick = verLeyenda;
 $("volver").onclick = () => pantalla("inicio");
-$("repetir").onclick = () => pantalla("inicio");
+$("repetir").onclick = () => {
+  if(!confirm("¿Seguro? Se borran tu casa, tu cuchara y tu ninot guardián.")) return;
+  try { localStorage.removeItem("terreta"); } catch(e){}
+  extras = {}; pantalla("inicio");
+};
 $("copiar").onclick = async () => {
   const b = $("copiar");
   try { await navigator.clipboard.writeText(textoCompartir); b.textContent = "¡Copiado, xe!"; }
   catch(e){ b.textContent = "No se ha podido copiar"; }
   setTimeout(() => b.textContent = "Copiar resultado", 2000);
 };
+if(!/^#simular/i.test(location.hash)) restaura();
 </script>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
