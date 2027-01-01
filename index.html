@@ -173,6 +173,7 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
 @keyframes salta{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 @keyframes mece{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
 .escena figcaption{padding:9px 12px;text-align:center;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:16px;border-top:2px solid var(--oro-osc)}
+.nombre-extra{display:block;font-family:"Cinzel Decorative",serif;font-weight:900;font-size:clamp(21px,5.4vw,27px);color:var(--granate);margin:2px 0 8px;line-height:1.15}
 /* 3D */
 #lienzo3d{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .con3d [data-hueco="paella"]{width:min(310px,78vw);height:200px;padding:0}
@@ -561,21 +562,45 @@ const ESCENAS = {
 };
 const CUCHARA = [
  ["¿Debajo de qué árbol te echarías la siesta?",[
-  ["naranjo","Un naranjo en flor, oliendo a azahar.","🍊"],
-  ["olivo","Un olivo de mil años que ya lo ha visto todo.","🫒"],
-  ["algarrobo","Un algarrobo, que da sombra de la de verdad.","🌳"],
-  ["palmera","Una palmera de Elche, mirando al mar.","🌴"]]],
+  [0,"Un naranjo en flor, oliendo a azahar.","🍊"],
+  [1,"Un olivo de mil años que ya lo ha visto todo.","🫒"],
+  [2,"Un algarrobo, que da sombra de la de verdad.","🌳"],
+  [3,"Una palmera de Elche, mirando al mar.","🌴"]]],
  ["¿Qué no puede faltar nunca en tu mesa?",[
-  ["una pizca de socarrat","El socarrat. Lo demás es trámite.","🔥"],
-  ["una gota de allioli","El allioli, del que pica y se repite.","🧄"],
-  ["una ramita de romero","El romero, puesto al final.","🌿"],
-  ["un grano de garrofó","El garrofó, grande y mantecoso.","🫘"]]],
+  [0,"El socarrat. Lo demás es trámite.","🔥"],
+  [1,"El allioli, del que pica y se repite.","🧄"],
+  [2,"El romero, puesto al final.","🌿"],
+  [3,"El garrofó, grande y mantecoso.","🫘"]]],
  ["¿Cómo comes la paella?",[
-  ["Mide 31 cm y es firme y tradicional: no ha tocado un plato en su vida","Directamente de la paella, como manda la tradición.","🥘"],
-  ["Mide 24 cm y es muy educada: jamás sale de su triángulo","Respetando mi triángulo. Las fronteras son sagradas.","📐"],
-  ["Mide 38 cm, es extensible y no tiene vergüenza: llega hasta el otro lado de la paella","Empiezo por mi trozo y acabo en el del vecino.","🦹"],
-  ["Mide 19 cm y es corta y dura: está hecha para rascar","Yo solo espero al socarrat, rascando.","⛏️"]]]
+  [0,"Directamente de la paella, como manda la tradición.","🥘"],
+  [1,"Respetando mi triángulo. Las fronteras son sagradas.","📐"],
+  [2,"Empiezo por mi trozo y acabo en el del vecino.","🦹"],
+  [3,"Yo solo espero al socarrat, rascando.","⛏️"]]]
 ];
+const MADERAS = ["naranjo","olivo","algarrobo","palmera"];
+const CUCHARAS = [
+ [["La Tradicional","Tiene más años que la receta. No ha tocado un plato en su vida y, si le acercas uno, se ofende y se va."],
+  ["La Notaria","Mide tu triángulo con precisión de catastro. Si alguien cruza la frontera, levanta acta y lo comenta en el grupo de la familia."],
+  ["La Okupa de Azahar","Se mete en el trozo del vecino oliendo tan bien que nadie se atreve a decirle nada."],
+  ["La Rascadora Fina","Rasca el socarrat con tanta educación que la paella le da las gracias."]],
+ [["La Milenaria","Ya comía paella cuando la paella aún no se había inventado. Cruje al doblarse, igual que su dueño."],
+  ["La Diplomática","Ha firmado más tratados de paz dentro de una paella que la ONU. Jamás ha pisado arroz ajeno."],
+  ["La Conquistadora","Empieza en su trozo y acaba en Castellón. No pide perdón ni permiso."],
+  ["La Piqueta","Dura como tu iaio. Ha arrancado socarrat, esmalte y, una vez, un trozo de paella."]],
+ [["La Garrofera","Basta, fuerte y de pueblo. Carga el triple de arroz que las demás y no le da ninguna vergüenza."],
+  ["La Vergonzosa","Solo come de su trocito y aun así pide perdón. Deja el último bocado «por educación» y luego sufre en silencio."],
+  ["La Excavadora","No come: hace movimientos de tierra. Por donde pasa no vuelve a crecer el arroz."],
+  ["La Minera","Baja al fondo de la paella con casco y linterna. Siempre vuelve con oro negro."]],
+ [["La Veraneante","Solo aparece en agosto, come como si no hubiera mañana y en septiembre ya no se acuerda de ti."],
+  ["La Guiri Integrada","Respeta su triángulo porque lo leyó en una guía. Dice «paela», pero lo hace todo bien y da un poco de rabia."],
+  ["La del Todo Incluido","Cree que la paella es un bufé libre. Una vez se comió la gamba de adorno de la mesa de al lado."],
+  ["La Surfera","Se desliza por el fondo de la paella pillando la ola del socarrat. Cero prisa, cero estrés."]]
+];
+const NUCLEOS = [
+ "Lleva una pizca de socarrat en el núcleo: huele a domingo y atrae a los cuñados.",
+ "Lleva una gota de allioli en el núcleo: sus hechizos se repiten durante tres días.",
+ "Lleva una ramita de romero en el núcleo: da buena suerte, salvo que te la tragues.",
+ "Lleva un grano de garrofó en el núcleo: fuera de València nadie sabe qué es, y de ahí saca su poder."];
 const NINOT = [
  ["Elige sin pensar:",[[0,"Mar","🌊"],[1,"Montaña","⛰️"],[2,"Huerta","🌱"],[3,"Ciudad","🏙️"]]],
  ["Otra vez, rápido:",[[0,"Día","☀️"],[1,"Noche","🌙"],[2,"Siesta","😴"],[3,"Madrugada","🌅"]]],
@@ -597,11 +622,24 @@ const NINOT = [
   ["Xe","«Xe». Así viene cuando llamas a cualquiera.","📣"]]]
 ];
 const GUARDIANES = [
- ["una gaviota que roba bocadillos","una medusa fosforita","un pulpo secándose al sol","una gamba roja de Dénia"],
- ["una cabra montesa que no respeta ninguna valla","un búho que lo sabe todo y no dice nada","una lagartija tomando el sol","un jabalí con muy mala leche"],
- ["un burro que sabe volver solo a casa","un rat penat","un gato de bancal, gordo, que finge no conocerte","un gallo que canta a las 5 para fastidiar"],
- ["una paloma que no se asusta ni con la mascletà","una cotorra que grita más que tú","el perro del bar, que no se levanta por nadie","un caniche recién salido de la peluquería"]
+ [["una gaviota ladrona de bocadillos","Lleva doscientos almuerzos robados y ningún remordimiento. Te protege de todo menos de ella misma."],
+  ["una medusa fosforita","Brilla en la oscuridad, como todo lo que sale de un parking. No tiene cerebro y aun así toma mejores decisiones que tú un sábado."],
+  ["un pulpo secándose al sol","Lleva tres semanas colgado de una caña en Dénia y dice que está «desconectando». Tiene ocho brazos y no mueve ni uno."],
+  ["una gamba roja de Dénia","Vale más que tu coche y lo sabe. No sale de casa por menos de doscientos euros el kilo."]],
+ [["una cabra montesa","Se sube a sitios de los que luego no sabe bajar, como tú con las hipotecas. No respeta ni una valla."],
+  ["un búho","Lo ve todo, lo sabe todo y no dice nada. Sería el vecino perfecto."],
+  ["una lagartija","Inmóvil al sol desde abril. Si se le cae la cola, le da igual: ya saldrá otra. Toda una filosofía de vida."],
+  ["un jabalí","Entra en el bancal del vecino, se lo come todo y se va sin despedirse. Como tu primo en las comuniones."]],
+ [["un burro","Sabe volver solo a casa, cosa que no pueden decir tus amigos. Es terco, pero casi siempre tiene razón."],
+  ["un rat penat","El del escudo de València, nada menos. Duerme boca abajo, solo sale de noche y lleva viviendo del cuento desde 1238."],
+  ["un gato de bancal","Gordo, con siete casas y siete nombres. Finge no conocerte hasta que abres una lata."],
+  ["un gallo","Canta a las cinco de la mañana, no porque haga falta, sino por fastidiar. Se cree el dueño del pueblo, y lo es."]],
+ [["una paloma de la plaza del Ayuntamiento","No se asusta ni con la mascletà. Ha comido más churros y buñuelos que tú y te mira con superioridad."],
+  ["una cotorra","Grita más que tú y que tu tía juntas. Vino de fuera, ocupó todas las palmeras y ya es más valenciana que nadie."],
+  ["el perro del bar","No es de nadie y es de todos. No se levanta por nadie, pero aparece justo donde cae la longaniza."],
+  ["un caniche recién salido de la peluquería","Pesa tres kilos, lleva lazo y ha hecho retroceder a un pastor alemán."]]
 ];
+const INVOCA = ["Se invoca gritando «¡Xe, au!» desde la orilla, con el agua por los tobillos.","Se invoca silbando con dos dedos, como los pastores. Si no sabes silbar, no viene.","Se invoca gritando «¡Mare meua!» con las manos en la cabeza.","Se invoca gritando «¡Nano, corre!» en mitad de un paso de cebra."];
 const LLEGADAS = ["Aparece envuelto en chispas y dejando olor a traca.","Llega empapado, como si viniera de la Albufera.","Huele a sofrito y todo el mundo lo sigue.","Anuncia su llegada con un petardazo que asusta hasta a los malos espíritus."];
 
 function pintaExtras(){
@@ -609,7 +647,7 @@ function pintaExtras(){
   [["cuchara","🥄","Tu cuchara de palo","Elegir mi cuchara"],["ninot","🎭","Tu ninot guardián","Invocar mi ninot guardián"]].forEach(([k, ico, titulo, boton]) => {
     const d = el("div","extra");
     d.appendChild(el("span","dibujo",ico)); d.appendChild(el("b",null,titulo));
-    if(extras[k]) d.appendChild(el("p",null,extras[k].largo));
+    if(extras[k]){ d.appendChild(el("strong","nombre-extra",extras[k].titulo)); d.appendChild(el("p",null,extras[k].largo)); }
     else { const b = el("button","btn",boton); b.type = "button"; b.onclick = () => empiezaExtra(k); d.appendChild(b); }
     caja.appendChild(d);
   });
@@ -621,11 +659,13 @@ function empiezaExtra(k){
 function finExtra(){
   const e = elecciones;
   if(modo === "cuchara"){
-    const corto = "cuchara de madera de " + e[0] + " con núcleo de " + e[1].replace(/^una? /, "");
-    extras.cuchara = {corto, largo: "Cuchara de madera de " + e[0] + ", con " + e[1] + " en el núcleo. " + e[2] + "."};
+    const [nombre, desc] = CUCHARAS[e[0]][e[2]], madera = MADERAS[e[0]];
+    extras.cuchara = {corto: "«" + nombre + "», de madera de " + madera, titulo: "«" + nombre + "»",
+      largo: "Cuchara de madera de " + madera + ". " + desc + " " + NUCLEOS[e[1]]};
   } else {
-    const g = GUARDIANES[e[0]][e[1]];
-extras.ninot = {corto: g + " de nombre " + e[5], largo: may(g) + " " + e[3] + ", de nombre " + e[5] + ". " + LLEGADAS[e[2]] + " " + e[4] + ". Acude cuando gritas «¡Xe, au!» y espanta a los lunes y a la gente que le pone cebolla a la paella."};
+    const [g, desc] = GUARDIANES[e[0]][e[1]];
+    extras.ninot = {corto: g + " de nombre " + e[5], titulo: may(g),
+      largo: may(e[3].replace(/^con /, "Va con ")) + " y se llama " + e[5] + ". " + desc + " " + LLEGADAS[e[2]] + " " + e[4] + ". " + INVOCA[e[0]]};
   }
   const ico = modo === "cuchara" ? "🥄" : "🎭";
   modo = "casa";
@@ -636,7 +676,7 @@ function compartir(){
   const c = casaActual, url = location.href.split("#")[0];
   textoCompartir = "La Paella Seleccionadora me ha puesto en la " + c.nombre + " " + c.emoji + " " + c.lema +
     (extras.ninot ? " Mi ninot guardián es " + extras.ninot.corto + "." : "") +
-    (extras.cuchara ? " Como con una " + extras.cuchara.corto + "." : "") + " ¿Y a ti? " + url;
+    (extras.cuchara ? " Mi cuchara de palo es " + extras.cuchara.corto + "." : "") + " ¿Y a ti? " + url;
   $("wa").href = "https://wa.me/?text=" + encodeURIComponent(textoCompartir);
 }
 const may = s => s.charAt(0).toUpperCase() + s.slice(1);
