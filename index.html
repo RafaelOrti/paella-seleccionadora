@@ -175,6 +175,7 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
 .escena figcaption{padding:9px 12px;text-align:center;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:16px;border-top:2px solid var(--oro-osc)}
 .nombre-extra{display:block;font-family:"Cinzel Decorative",serif;font-weight:900;font-size:clamp(21px,5.4vw,27px);color:var(--granate);margin:2px 0 8px;line-height:1.15}
 .foto{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.jugar{text-align:center;border:2px dashed var(--oro-osc);border-radius:12px;padding:16px 12px;margin:0 0 24px;background:rgba(255,255,255,.3)}
 /* 3D */
 #lienzo3d{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .con3d [data-hueco="paella"]{width:min(310px,78vw);height:200px;padding:0}
@@ -261,6 +262,11 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
     <h3>Tu cuchara y tu ninot guardián</h3>
     <p class="peque" style="margin:6px 0 0">Todo mago de la terreta tiene una cuchara de palo, para comer directamente de la paella, y un ninot guardián que lo protege. Descubre los tuyos.</p>
     <div id="extras"></div>
+    <div class="jugar">
+      <h3>Y ahora, a defender la paella</h3>
+      <p class="peque" style="margin:6px 0 12px">Han llegado los autobuses con chorizo, sangría y piña. Juega con tu casa, tu cuchara y tu ninot guardián.</p>
+      <a class="btn" href="juego.html">⚔️ Jugar: Defiende la Paella</a>
+    </div>
     <h3>Tu análisis de sangre</h3>
     <div class="barras" id="r-barras"></div>
     <div class="acciones">
@@ -646,6 +652,16 @@ const GUARDIANES = [
 const INVOCA = ["Se invoca gritando «¡Xe, au!» desde la orilla, con el agua por los tobillos.","Se invoca silbando con dos dedos, como los pastores. Si no sabes silbar, no viene.","Se invoca gritando «¡Mare meua!» con las manos en la cabeza.","Se invoca gritando «¡Nano, corre!» en mitad de un paso de cebra."];
 const LLEGADAS = ["Aparece envuelto en chispas y dejando olor a traca.","Llega empapado, como si viniera de la Albufera.","Huele a sofrito y todo el mundo lo sigue.","Anuncia su llegada con un petardazo que asusta hasta a los malos espíritus."];
 
+let claveActual = null;
+const EMOJI_NINOT = [["🐦","🪼","🐙","🦐"],["🐐","🦉","🦎","🐗"],["🐴","🦇","🐈","🐓"],["🕊️","🦜","🐕","🐩"]];
+function guarda(){
+  try {
+    const c = extras.cuchara, g = extras.ninot;
+    localStorage.setItem("terreta", JSON.stringify({casa: claveActual,
+      cuchara: c ? {titulo: c.titulo, estilo: c.estilo} : null,
+      ninot: g ? {titulo: g.titulo, emoji: g.emoji, nombre: g.nombre} : null}));
+  } catch(e){}
+}
 function pintaExtras(){
   const caja = $("extras"); caja.innerHTML = "";
   [["cuchara","🥄","Tu cuchara de palo","Elegir mi cuchara"],["ninot","🎭","Tu ninot guardián","Invocar mi ninot guardián"]].forEach(([k, ico, titulo, boton]) => {
@@ -664,16 +680,16 @@ function finExtra(){
   const e = elecciones;
   if(modo === "cuchara"){
     const [nombre, desc] = CUCHARAS[e[0]][e[2]], madera = MADERAS[e[0]];
-    extras.cuchara = {corto: "«" + nombre + "», de madera de " + madera, titulo: "«" + nombre + "»",
+    extras.cuchara = {corto: "«" + nombre + "», de madera de " + madera, titulo: "«" + nombre + "»", estilo: e[2],
       largo: "Cuchara de madera de " + madera + ". " + desc + " " + NUCLEOS[e[1]]};
   } else {
     const [g, desc] = GUARDIANES[e[0]][e[1]];
-    extras.ninot = {corto: g + " de nombre " + e[5], titulo: may(g),
+    extras.ninot = {corto: g + " de nombre " + e[5], titulo: may(g), emoji: EMOJI_NINOT[e[0]][e[1]], nombre: e[5],
       largo: may(e[3].replace(/^con /, "Va con ")) + " y se llama " + e[5] + ". " + desc + " " + LLEGADAS[e[2]] + " " + e[4] + ". " + INVOCA[e[0]]};
   }
   const ico = modo === "cuchara" ? "🥄" : "🎭";
   modo = "casa";
-  pantalla("resultado"); pintaExtras(); compartir(); confeti(ico);
+  pantalla("resultado"); pintaExtras(); compartir(); guarda(); confeti(ico);
   $("extras").scrollIntoView({block:"center"});
 }
 function compartir(){
@@ -710,7 +726,7 @@ function resultado(){
     setTimeout(() => relleno.style.width = pct + "%", 60);
   });
   const url = location.href.split("#")[0];
-  casaActual = c; pintaExtras(); compartir();
+  casaActual = c; claveActual = orden[0]; pintaExtras(); compartir(); guarda();
   window.casa3d = {color:c.color, emoji:c.emoji, n:Date.now()};
   pantalla("resultado");
   $("r-nombre").focus({preventScroll:true});

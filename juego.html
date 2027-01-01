@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Defiende la Paella · El juego de la terreta</title>
+<meta name="description" content="Han llegado los autobuses. Vienen con chorizo, sangría y piña. Defiende la paella con tu cuchara, tu casa y tu ninot guardián.">
+<meta property="og:title" content="Defiende la Paella 🥘🥄">
+<meta property="og:description" content="Vienen con chorizo, sangría y piña. Que no toquen la paella.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--oro:#e8c15a;--oro-osc:#a97a1f;--perga:#f8ecc9;--perga2:#ecd9a3;--tinta:#2b1a0c;--granate:#6b1410}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0e2a;font-family:Nunito,system-ui,sans-serif;color:var(--tinta);-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;top:0;left:0;right:0;padding:10px 12px;display:flex;gap:10px;align-items:center;pointer-events:none;font-weight:800;color:#fff;text-shadow:0 2px 3px #000}
+#pureza{flex:1;max-width:340px;height:22px;border:2px solid var(--oro);border-radius:99px;background:rgba(10,14,42,.7);overflow:hidden;position:relative}
+#pureza i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f2b632,#ffe58a);transition:width .25s}
+#pureza span{position:absolute;inset:0;display:grid;place-items:center;font-size:12.5px;letter-spacing:.06em;color:#2b1a0c;text-shadow:none}
+#info{font-size:14px;margin-left:auto;text-align:right;line-height:1.25}
+#esp{position:fixed;right:14px;bottom:18px;width:104px;height:104px;border-radius:50%;border:3px solid #6e4d10;cursor:pointer;
+  font-family:Cinzel,serif;font-weight:800;font-size:13px;line-height:1.15;color:#2b1a0c;padding:6px;
+  background:radial-gradient(circle at 35% 30%,#fff1b8,var(--oro) 55%,var(--oro-osc));box-shadow:0 0 0 4px rgba(232,193,90,.35),0 8px 18px rgba(0,0,0,.5);touch-action:manipulation}
+#esp b{display:block;font-size:30px;line-height:1}
+#esp:disabled{filter:grayscale(1) brightness(.75);cursor:default}
+#panel{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(6,8,26,.82);overflow:auto}
+#panel[hidden]{display:none}
+.carta{width:min(560px,100%);border-radius:14px;padding:24px 20px;text-align:center;background:linear-gradient(180deg,var(--perga),var(--perga2));
+  border:2px solid var(--oro-osc);box-shadow:0 0 0 5px #141a44,0 0 0 7px var(--oro),0 0 44px rgba(232,193,90,.3),inset 0 0 60px rgba(150,100,30,.28)}
+.carta h1{font-family:"Cinzel Decorative",serif;font-weight:900;font-size:clamp(26px,7vw,40px);line-height:1.1;margin:6px 0 8px;color:var(--granate)}
+.carta h2{font-family:Cinzel,serif;font-size:19px;margin:16px 0 6px;color:var(--granate)}
+.carta p{margin:8px 0;line-height:1.45}
+.gordo{font-size:64px;line-height:1}
+.equipo{list-style:none;padding:0;margin:12px 0;text-align:left}
+.equipo li{padding:8px 0;border-bottom:1px solid rgba(169,122,31,.5)}
+.equipo b{display:block;font-family:Cinzel,serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--granate)}
+.btn{font-family:Cinzel,serif;font-weight:800;font-size:17px;cursor:pointer;color:#2b1a0c;text-decoration:none;display:inline-block;margin:6px 4px;
+  background:linear-gradient(180deg,#fff1b8,var(--oro) 45%,var(--oro-osc));border:2px solid #6e4d10;border-radius:999px;padding:13px 24px;box-shadow:0 6px 14px rgba(60,30,0,.4)}
+.btn.sec{background:rgba(255,255,255,.4);font-size:14px;padding:9px 16px;box-shadow:none}
+.casas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.casas button{font:inherit;font-weight:800;color:#fff;border:2px solid var(--oro);border-radius:10px;padding:10px 6px;cursor:pointer}
+.casas[hidden]{display:none}
+.casas button.si{outline:4px solid #fff;box-shadow:0 0 18px var(--oro)}
+.peque{font-size:13.5px;opacity:.8}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div id="pureza"><i id="pur"></i><span id="purtxt">Pureza de la paella</span></div>
+  <div id="info"></div>
+</div>
+<button id="esp" hidden type="button"></button>
+<div id="panel"><div class="carta" id="carta"></div></div>
+
+<script>
+"use strict";
+const CASAS = {
+  T:{n:"Casa dels Tetes",e:"🪩",c:"#7b2ff7",esp:"¡HU-HA!",d:"Un bombo que manda a todos a tomar viento y los deja atontados."},
+  C:{n:"Casa del Caloret",e:"🕶️",c:"#e6399b",esp:"Caloret",d:"Sube el sol: los invasores se achicharran y van a cámara lenta."},
+  E:{n:"Casa de l'Esmorzaret",e:"🥖",c:"#a8580f",esp:"Bossa de taronges",d:"Lanzas naranjas en todas direcciones. Nadie se va sin su bolsa."},
+  F:{n:"Casa de les Falles",e:"🧨",c:"#d8342b",esp:"Traca",d:"Una traca alrededor de la paella que espanta a quien se acerque."}
+};
+const ESTILOS = [
+  {n:"equilibrada", alcance:100, cd:.42, fuerza:1},
+  {n:"rápida y corta", alcance:78, cd:.25, fuerza:1},
+  {n:"larga y lenta", alcance:140, cd:.6, fuerza:1},
+  {n:"corta pero bestia", alcance:84, cd:.5, fuerza:2}
+];
+const TIPOS = {
+  g:{e:"🥵",lleva:"🍷",v:40,hp:2,d:6,r:22,frases:["Back to the hotel!","Oh no, my sangria!","Sorry, sorry!","Where is the buffet?"],llega:"«Paella with sangria, please»"},
+  m:{e:"🧐",lleva:"🌭",v:56,hp:3,d:10,r:22,frases:["¡Ej que en Madrid…!","¡Me vuelvo en el AVE!","¡Pues en Madrid hay de todo!","¡Mi chorizo!"],llega:"«Con chorizo está más rica»"},
+  i:{e:"🤳",lleva:"🍍",v:98,hp:1,d:5,r:19,frases:["¡Esto no lo subo!","¡Se me ha caído el móvil!","¡Unfollow!"],llega:"«Paella con piña, ¡qué fusión!»"},
+  j:{e:"👨‍🍳",lleva:"🧅",v:22,hp:34,d:45,r:48,jefe:true,frases:["¡Mi estrella!","¡Era una deconstrucción!"],llega:"«Paella deconstruida con cebolla»"}
+};
+const NIVELES = [
+  {n:"La playa de Gandia",sub:"Agosto. Acaban de llegar los autobuses.",fondo:"playa",
+   oleadas:[{g:6},{g:8,m:3},{g:8,m:5,i:3}]},
+  {n:"La plaza en Fallas",sub:"Hay mascletà y todos quieren «paella con vistas».",fondo:"fallas",
+   oleadas:[{m:8,i:4},{g:9,m:6,i:5},{g:10,m:8,i:8}]},
+  {n:"El paellero del iaio",sub:"El último bastión. Dicen que viene un chef de la tele.",fondo:"huerta",
+   oleadas:[{g:9,m:9,i:6},{g:11,m:10,i:10},{j:1,m:8,i:8}]}
+];
+
+// ---------- Equipo guardado por el test ----------
+let equipo = {casa:null, cuchara:null, ninot:null};
+try { Object.assign(equipo, JSON.parse(localStorage.getItem("terreta") || "{}")); } catch(e){}
+if(!CASAS[equipo.casa]) equipo.casa = null;
+const cuchara = () => equipo.cuchara || {titulo:"Una cuchara de palo sin bautizar", estilo:0};
+const ninot = () => equipo.ninot || {titulo:"Un ninot de prácticas", emoji:"🎭"};
+
+// ---------- Lienzo ----------
+const lienzo = document.getElementById("c"), ctx = lienzo.getContext("2d");
+let W = 800, H = 600, K = 1;
+function talla(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+  K = Math.max(.55, Math.min(w, h) / 620);
+  W = w / K; H = h / K;
+  lienzo.width = w * dpr; lienzo.height = h * dpr;
+  ctx.setTransform(dpr * K, 0, 0, dpr * K, 0, 0);
+}
+addEventListener("resize", talla); talla();
+
+const $ = id => document.getElementById(id);
+const azar = (a, b) => a + Math.random() * (b - a);
+const elige = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- Estado ----------
+let estado = "menu", nivel = 0, oleada = 0, cola = [], tSpawn = 0, tPausa = 0;
+let pureza = 100, espantados = 0, enemigos = [], naranjas = [], textos = [], chispas = [], decor = [];
+let jug = {x:0, y:0, cd:0, golpe:0, ang:0}, angNinot = 0, cdEsp = 0, tTraca = 0, tCalor = 0, tOnda = 0, tiembla = 0;
+const paella = () => ({x: W/2, y: H/2 + 10, r: 52});
+
+// ---------- Entrada ----------
+const teclas = {}; let dedo = null;
+addEventListener("keydown", e => { teclas[e.key.toLowerCase()] = true; if(e.key === " "){ e.preventDefault(); especial(); } });
+addEventListener("keyup", e => teclas[e.key.toLowerCase()] = false);
+const punto = e => ({x: e.clientX / K, y: e.clientY / K});
+lienzo.addEventListener("pointerdown", e => { dedo = punto(e); lienzo.setPointerCapture(e.pointerId); });
+lienzo.addEventListener("pointermove", e => { if(dedo) dedo = punto(e); });
+lienzo.addEventListener("pointerup", () => dedo = null);
+lienzo.addEventListener("pointercancel", () => dedo = null);
+
+// ---------- Niveles y oleadas ----------
+function preparaDecor(){
+  decor = []; const f = NIVELES[nivel].fondo;
+  const lista = f === "playa" ? ["⛱️","🏖️","🩴","🐚","🦀","⛱️"] : f === "fallas" ? ["🎭","🎆","🏮","🥁","🎺","🧨"] : ["🌳","🍊","🌾","🧺","🐓","🍊"];
+  for(let k = 0; k < 14; k++){
+    let x, y; const p = paella();
+    do { x = azar(30, W - 30); y = azar(f === "playa" ? 130 : 60, H - 40); } while(Math.hypot(x - p.x, y - p.y) < 130);
+    decor.push({e: lista[k % lista.length], x, y, s: azar(26, 40)});
+  }
+}
+function empiezaNivel(n){
+  nivel = n; oleada = 0; enemigos = []; naranjas = []; textos = []; chispas = [];
+  const p = paella(); jug.x = p.x; jug.y = p.y + 110; cdEsp = 0; tTraca = tCalor = 0;
+  preparaDecor(); cargaOleada(); estado = "juego";
+  $("panel").hidden = true; $("hud").hidden = false; $("esp").hidden = false;
+}
+function cargaOleada(){
+  cola = []; const o = NIVELES[nivel].oleadas[oleada];
+  for(const t in o) for(let k = 0; k < o[t]; k++) cola.push(t);
+  cola.sort(() => Math.random() - .5);
+  const j = cola.indexOf("j"); if(j > 0){ cola.splice(j, 1); cola.splice(3, 0, "j"); }
+  tSpawn = 1.2;
+  rotulo("Oleada " + (oleada + 1) + " de " + NIVELES[nivel].oleadas.length, W/2, 120, "#fff", 26, 1.8);
+}
+function nace(t){
+  const T = TIPOS[t], lado = Math.floor(Math.random() * 4), m = 40;
+  const x = lado === 0 ? -m : lado === 1 ? W + m : azar(0, W), y = lado === 2 ? -m : lado === 3 ? H + m : azar(0, H);
+  enemigos.push({t, T, x, y, hp: T.hp, vx: 0, vy: 0, aturdido: 0, cdN: 0, cdT: 0, huye: false, giro: 0, bamboleo: Math.random() * 6});
+  if(T.jefe){ rotulo("¡Viene el chef de la tele!", W/2, 170, "#ffd36b", 28, 2.6); tiembla = .6; }
+}
+function rotulo(txt, x, y, color, tam, vida){ textos.push({txt, x: Math.max(90, Math.min(W - 90, x)), y: Math.max(70, y), color: color || "#fff", tam: tam || 16, vida: vida || 1.2, t: 0}); }
+function chispea(x, y, n, color){
+  for(let k = 0; k < n; k++){ const a = Math.random() * 6.283, v = azar(60, 260); chispas.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, vida: azar(.3, .7), color}); }
+}
+
+// ---------- Golpes ----------
+function dana(en, cuanto, ox, oy, empuje){
+  if(en.huye) return;
+  en.hp -= cuanto;
+  const d = Math.hypot(en.x - ox, en.y - oy) || 1, ux = (en.x - ox) / d, uy = (en.y - oy) / d;
+  chispea(en.x, en.y, 5, "#ffe9a8");
+  if(en.hp <= 0){
+    en.huye = true; en.vx = ux * 620; en.vy = uy * 620 - 80; espantados++;
+    rotulo(elige(en.T.frases), en.x, en.y - 34, "#fff", en.T.jefe ? 24 : 15, 1.5);
+    if(en.T.jefe){ tiembla = .8; chispea(en.x, en.y, 60, "#ffd36b"); }
+  } else if(!en.T.jefe){ en.vx = ux * empuje; en.vy = uy * empuje; }
+  else { en.vx = ux * empuje * .15; en.vy = uy * empuje * .15; }
+}
+function especial(){
+  if(estado !== "juego" || cdEsp > 0) return;
+  cdEsp = 11; const p = paella(), k = equipo.casa;
+  rotulo(CASAS[k].esp.toUpperCase(), W/2, H/2 - 110, CASAS[k].c, 44, 1.4); tiembla = .35;
+  if(k === "T"){ tOnda = .6; enemigos.forEach(en => { dana(en, 1, p.x, p.y, 560); en.aturdido = 2.4; }); }
+  if(k === "C"){ tCalor = 5; enemigos.forEach(en => dana(en, 1, p.x, p.y, 120)); }
+  if(k === "E"){ for(let j = 0; j < 16; j++){ const a = j / 16 * 6.283; naranjas.push({x: jug.x, y: jug.y, vx: Math.cos(a) * 430, vy: Math.sin(a) * 430, t: 0}); } }
+  if(k === "F"){ tTraca = 3.2; }
+}
+$("esp").onclick = especial;
+
+// ---------- Bucle ----------
+let antes = performance.now();
+function cuadro(ahora){
+  requestAnimationFrame(cuadro);
+  const dt = Math.min((ahora - antes) / 1000, .05); antes = ahora;
+  if(estado === "juego") actualiza(dt);
+  pinta(dt);
+}
+function actualiza(dt){
+  const p = paella(), est = ESTILOS[cuchara().estilo] || ESTILOS[0];
+  // Jugador
+  let dx = (teclas.arrowright || teclas.d ? 1 : 0) - (teclas.arrowleft || teclas.a ? 1 : 0), dy = (teclas.arrowdown || teclas.s ? 1 : 0) - (teclas.arrowup || teclas.w ? 1 : 0);
+  if(dedo){ const ex = dedo.x - jug.x, ey = dedo.y - jug.y, d = Math.hypot(ex, ey); if(d > 8){ dx = ex / d; dy = ey / d; } }
+  const n = Math.hypot(dx, dy); if(n > 0){ jug.x += dx / n * 250 * dt; jug.y += dy / n * 250 * dt; }
+  jug.x = Math.max(20, Math.min(W - 20, jug.x)); jug.y = Math.max(60, Math.min(H - 20, jug.y));
+  jug.cd -= dt; jug.golpe -= dt; cdEsp -= dt; tTraca -= dt; tCalor -= dt; tOnda -= dt; tiembla -= dt;
+  angNinot += dt * 2.6;
+  const nx = jug.x + Math.cos(angNinot) * 62, ny = jug.y + Math.sin(angNinot) * 62;
+
+  // Cucharazo automático
+  if(jug.cd <= 0){
+    let cerca = null, dm = est.alcance;
+    for(const en of enemigos){ if(en.huye) continue; const d = Math.hypot(en.x - jug.x, en.y - jug.y) - en.T.r; if(d < dm){ dm = d; cerca = en; } }
+    if(cerca){
+      jug.cd = est.cd; jug.golpe = .16; jug.ang = Math.atan2(cerca.y - jug.y, cerca.x - jug.x);
+      for(const en of enemigos){
+        const d = Math.hypot(en.x - jug.x, en.y - jug.y) - en.T.r; if(d > est.alcance) continue;
+        let da = Math.atan2(en.y - jug.y, en.x - jug.x) - jug.ang; da = Math.atan2(Math.sin(da), Math.cos(da));
+        if(Math.abs(da) < 1.25) dana(en, est.fuerza, jug.x, jug.y, 300);
+      }
+    }
+  }
+  // Enemigos
+  for(const en of enemigos){
+    en.cdN -= dt; en.cdT -= dt; en.bamboleo += dt * 7;
+    if(en.huye){ en.x += en.vx * dt; en.y += en.vy * dt; en.giro += dt * 14; continue; }
+    en.aturdido -= dt;
+    const d = Math.hypot(p.x - en.x, p.y - en.y) || 1;
+    if(en.aturdido <= 0){ const v = en.T.v * (tCalor > 0 ? .35 : 1) * (1 + nivel * .08); en.x += (p.x - en.x) / d * v * dt; en.y += (p.y - en.y) / d * v * dt; }
+    en.x += en.vx * dt; en.y += en.vy * dt; en.vx *= 1 - Math.min(1, dt * 5); en.vy *= 1 - Math.min(1, dt * 5);
+    if(en.cdN <= 0 && Math.hypot(en.x - nx, en.y - ny) < en.T.r + 22){ en.cdN = .55; dana(en, 1, nx, ny, 260); }
+    if(tTraca > 0 && en.cdT <= 0 && d < 150 + en.T.r){ en.cdT = .3; dana(en, 1, p.x, p.y, 380); }
+    if(tCalor > 0 && en.cdT <= 0){ en.cdT = 1.2; dana(en, 1, p.x, p.y, 0); }
+    if(!en.huye && d < p.r + en.T.r - 6){
+      pureza = Math.max(0, pureza - en.T.d); en.fuera = true; tiembla = .3;
+      rotulo(en.T.llega, p.x, p.y - 70, "#ff8a7a", 17, 1.8); chispea(p.x, p.y, 14, "#ff5a4a");
+    }
+  }
+  enemigos = enemigos.filter(en => !en.fuera && !(en.huye && (en.x < -120 || en.x > W + 120 || en.y < -120 || en.y > H + 120)));
+  // Naranjas
+  for(const o of naranjas){
+    o.x += o.vx * dt; o.y += o.vy * dt; o.t += dt;
+    for(const en of enemigos){ if(!en.huye && !o.fuera && Math.hypot(en.x - o.x, en.y - o.y) < en.T.r + 12){ dana(en, 2, o.x - o.vx * .01, o.y - o.vy * .01, 320); o.fuera = true; } }
+  }
+  naranjas = naranjas.filter(o => !o.fuera && o.t < 1.6);
+  if(tTraca > 0 && Math.random() < .6){ const a = Math.random() * 6.283; chispea(p.x + Math.cos(a) * 140, p.y + Math.sin(a) * 140, 4, "#ffb43c"); }
+
+  // Oleadas
+  if(cola.length){
+    tSpawn -= dt;
+    if(tSpawn <= 0){ nace(cola.shift()); tSpawn = Math.max(.35, 1.05 - nivel * .15 - oleada * .08); }
+  } else if(!enemigos.some(en => !en.huye)){
+    tPausa += dt;
+    if(tPausa > 1.6){
+      tPausa = 0; oleada++;
+      if(oleada < NIVELES[nivel].oleadas.length) cargaOleada();
+      else if(nivel + 1 < NIVELES.length) entreNiveles();
+      else fin(true);
+    }
+  }
+  if(pureza <= 0) fin(false);
+
+  $("pur").style.width = pureza + "%";
+  $("purtxt").textContent = "Pureza de la paella: " + Math.round(pureza) + " %";
+  $("info").innerHTML = NIVELES[nivel].n + "<br>Espantados: " + espantados;
+  const b = $("esp"); b.disabled = cdEsp > 0;
+  b.innerHTML = "<b>" + CASAS[equipo.casa].e + "</b>" + (cdEsp > 0 ? Math.ceil(cdEsp) + " s" : CASAS[equipo.casa].esp);
+}
+
+// ---------- Dibujo ----------
+function emoji(e, x, y, tam, giro){
+  ctx.save(); ctx.translate(x, y); if(giro) ctx.rotate(giro);
+  ctx.fillStyle = "#000"; ctx.font = tam + "px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(e, 0, 0); ctx.restore();
+}
+function fondo(f, t){
+  if(f === "playa"){
+    ctx.fillStyle = "#f0d9a0"; ctx.fillRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, 0, 110); g.addColorStop(0, "#1d7fc4"); g.addColorStop(1, "#6fd0e8"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 100);
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(0, 100);
+    for(let x = 0; x <= W; x += 20) ctx.lineTo(x, 100 + Math.sin(x * .03 + t * 2) * 6 + 6);
+    ctx.lineTo(W, 92); ctx.lineTo(0, 92); ctx.fill();
+  } else if(f === "fallas"){
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1a1440"); g.addColorStop(1, "#4a2a3a"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(255,255,255,.05)";
+    for(let y = 40; y < H; y += 56) for(let x = (y / 56 % 2) * 40; x < W; x += 80) ctx.fillRect(x, y, 72, 48);
+    for(let x = 20; x < W; x += 46){ ctx.fillStyle = ["#f7c325","#d8342b","#4fc3f7","#7bd66b"][Math.floor(x / 46) % 4]; ctx.globalAlpha = .6 + .4 * Math.sin(t * 4 + x); ctx.beginPath(); ctx.arc(x, 52 + Math.sin(x * .05) * 8, 5, 0, 6.283); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  } else {
+    ctx.fillStyle = "#7fae4c"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(60,100,30,.35)"; for(let y = 0; y < H; y += 44) ctx.fillRect(0, y, W, 20);
+    ctx.fillStyle = "#b98a56"; ctx.beginPath(); ctx.arc(W/2, H/2 + 10, 150, 0, 6.283); ctx.fill();
+  }
+}
+function pinta(dt){
+  const t = performance.now() / 1000, p = paella(), f = NIVELES[nivel].fondo;
+  ctx.save();
+  if(tiembla > 0) ctx.translate(azar(-5, 5), azar(-5, 5));
+  fondo(f, t);
+  for(const d of decor) emoji(d.e, d.x, d.y, d.s);
+  if(tCalor > 0){ ctx.fillStyle = "rgba(255,120,0," + (.18 + .06 * Math.sin(t * 8)) + ")"; ctx.fillRect(0, 0, W, H); emoji("☀️", W - 70, 150, 80 + Math.sin(t * 6) * 8); }
+  if(tTraca > 0){ ctx.strokeStyle = "rgba(255,180,60,.7)"; ctx.lineWidth = 5; ctx.setLineDash([8, 10]); ctx.lineDashOffset = -t * 90; ctx.beginPath(); ctx.arc(p.x, p.y, 145, 0, 6.283); ctx.stroke(); ctx.setLineDash([]); }
+  if(tOnda > 0){ ctx.strokeStyle = "rgba(190,130,255," + tOnda * 1.6 + ")"; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(p.x, p.y, (.6 - tOnda) * 900, 0, 6.283); ctx.stroke(); }
+  // Paella
+  ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(p.x, p.y + 44, 60, 14, 0, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = pureza > 50 ? "#ffe58a" : pureza > 25 ? "#ff9d3c" : "#ff4a3a"; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(p.x, p.y, 66, -1.571, -1.571 + 6.283 * pureza / 100); ctx.stroke();
+  emoji("🥘", p.x, p.y, 96 + Math.sin(t * 3) * 3);
+  if(estado === "juego" || estado === "entre" || estado === "fin"){
+    const est = ESTILOS[cuchara().estilo] || ESTILOS[0];
+    for(const en of enemigos){
+      const bam = en.huye ? 0 : Math.sin(en.bamboleo) * .12, tam = en.T.r * 2.1;
+      if(!en.huye){ ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(en.x, en.y + en.T.r, en.T.r * .8, 5, 0, 0, 6.283); ctx.fill(); }
+      emoji(en.T.e, en.x, en.y, tam, en.huye ? en.giro : bam);
+      if(!en.huye) emoji(en.T.lleva, en.x + en.T.r * .9, en.y + en.T.r * .3, tam * .55, -bam);
+      if(en.aturdido > 0 && !en.huye) emoji("💫", en.x, en.y - en.T.r - 10, 20, t * 5);
+      if(en.T.jefe && !en.huye){ ctx.fillStyle = "#300"; ctx.fillRect(en.x - 50, en.y - 70, 100, 9); ctx.fillStyle = "#ff4a3a"; ctx.fillRect(en.x - 50, en.y - 70, 100 * en.hp / en.T.hp, 9); }
+    }
+    for(const o of naranjas) emoji("🍊", o.x, o.y, 24, o.t * 12);
+    // Ninot y jugador
+    emoji(ninot().emoji || "🎭", jug.x + Math.cos(angNinot) * 62, jug.y + Math.sin(angNinot) * 62, 34, Math.sin(t * 6) * .2);
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(jug.x, jug.y + 24, 20, 6, 0, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = CASAS[equipo.casa || "E"].c; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(jug.x, jug.y, 30, 0, 6.283); ctx.stroke();
+    emoji("🧙", jug.x, jug.y, 46);
+    emoji(CASAS[equipo.casa || "E"].e, jug.x, jug.y - 42, 20);
+    const a = jug.golpe > 0 ? jug.ang + (jug.golpe / .16 - .5) * 2.2 : jug.ang + .6, largo = jug.golpe > 0 ? est.alcance * .7 : 34;
+    emoji("🥄", jug.x + Math.cos(a) * largo, jug.y + Math.sin(a) * largo, jug.golpe > 0 ? 46 : 28, a + 2.3);
+    if(jug.golpe > 0){ ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(jug.x, jug.y, est.alcance * .85, jug.ang - 1.1, jug.ang + 1.1); ctx.stroke(); }
+  }
+  for(const c of chispas){ c.t += dt; c.x += c.vx * dt; c.y += c.vy * dt; ctx.globalAlpha = Math.max(0, 1 - c.t / c.vida); ctx.fillStyle = c.color; ctx.fillRect(c.x - 2, c.y - 2, 4, 4); }
+  ctx.globalAlpha = 1; chispas = chispas.filter(c => c.t < c.vida);
+  for(const x of textos){
+    x.t += dt; ctx.globalAlpha = Math.max(0, Math.min(1, (x.vida - x.t) * 3));
+    ctx.font = "800 " + x.tam + "px Nunito, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineJoin = "round"; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(20,10,0,.85)"; ctx.strokeText(x.txt, x.x, x.y - x.t * 26); ctx.fillStyle = x.color; ctx.fillText(x.txt, x.x, x.y - x.t * 26);
+  }
+  ctx.globalAlpha = 1; textos = textos.filter(x => x.t < x.vida);
+  ctx.restore();
+}
+
+// ---------- Pantallas ----------
+function carta(html){ $("carta").innerHTML = html; $("panel").hidden = false; }
+function menu(){
+  estado = "menu"; $("hud").hidden = true; $("esp").hidden = true;
+  if(!equipo.casa){
+    carta(`<div class="gordo">🥘</div><h1>Primero, tu casa</h1>
+      <p>Para defender la paella necesitas que la Paella Seleccionadora te ponga en una casa. Son doce preguntas y de paso eliges tu cuchara y tu ninot guardián.</p>
+      <a class="btn" href="./">Hacer el test</a>`);
+    return;
+  }
+  const c = equipo.casa && CASAS[equipo.casa], est = ESTILOS[cuchara().estilo] || ESTILOS[0];
+  carta(`<div class="gordo">🥘🥄</div><h1>Defiende la Paella</h1>
+    <p>Han llegado los autobuses. Vienen con <b>chorizo</b>, <b>sangría</b> y <b>piña</b>, y todos quieren «mejorar» la paella. Espántalos a cucharazos antes de que la toquen.</p>
+    ${c ? "" : `<h2>Elige tu casa</h2><p class="peque">No has hecho el test todavía. Elige una, o <a href="./">deja que la paella decida</a>.</p>`}
+    <div class="casas" id="eligeCasa" ${c ? "hidden" : ""}>${Object.keys(CASAS).map(k => `<button type="button" data-k="${k}" style="background:${CASAS[k].c}">${CASAS[k].e} ${CASAS[k].n.replace("Casa ", "")}</button>`).join("")}</div>
+    <ul class="equipo" id="equipo"></ul>
+    <p class="peque">Móvil: arrastra el dedo para moverte. Ordenador: flechas o WASD, y espacio para el poder. La cuchara pega sola cuando tienes a alguien cerca.</p>
+    <button class="btn" id="jugar" type="button">¡A defender!</button><br>
+    <a class="btn sec" href="./">Volver al test</a> ${c ? `<button class="btn sec" id="cambia" type="button">Cambiar de casa</button>` : ""}`);
+  const pintaEquipo = () => {
+    const c = equipo.casa && CASAS[equipo.casa];
+    $("equipo").innerHTML = (c ? `<li><b>Tu casa: ${c.e} ${c.n}</b>Poder «${c.esp}»: ${c.d}</li>` : "") +
+      `<li><b>Tu cuchara: ${cuchara().titulo}</b>Es ${est.n}${equipo.cuchara ? "." : `. <a href="./">Elige la tuya en el test</a>.`}</li>
+       <li><b>Tu ninot guardián: ${ninot().emoji || "🎭"} ${ninot().titulo}${ninot().nombre ? ", de nombre " + ninot().nombre : ""}</b>Da vueltas a tu alrededor y empuja a quien se acerque.</li>`;
+    document.querySelectorAll("#eligeCasa button").forEach(b => b.classList.toggle("si", b.dataset.k === equipo.casa));
+  };
+  document.querySelectorAll("#eligeCasa button").forEach(b => b.onclick = () => { equipo.casa = b.dataset.k; pintaEquipo(); });
+  if($("cambia")) $("cambia").onclick = () => { $("eligeCasa").hidden = false; };
+  $("jugar").onclick = () => { if(!equipo.casa) equipo.casa = "E"; pureza = 100; espantados = 0; empiezaNivel(0); };
+  pintaEquipo();
+}
+function entreNiveles(){
+  estado = "entre"; const s = NIVELES[nivel + 1];
+  pureza = Math.min(100, pureza + 25);
+  carta(`<div class="gordo">🎉</div><h1>¡${NIVELES[nivel].n}, a salvo!</h1>
+    <p>Llevas <b>${espantados}</b> espantados y la paella recupera un poco de pureza (${Math.round(pureza)} %).</p>
+    <h2>Siguiente: ${s.n}</h2><p>${s.sub}</p>
+    <button class="btn" id="sigue" type="button">Vamos allá</button>`);
+  $("sigue").onclick = () => empiezaNivel(nivel + 1);
+}
+function fin(ganas){
+  estado = "fin"; $("esp").hidden = true;
+  const txt = ganas ? `He defendido la paella y he espantado a ${espantados} invasores con chorizo, sangría y piña 🥘🥄 (pureza final: ${Math.round(pureza)} %).`
+                    : `He espantado a ${espantados} invasores antes de que me echaran chorizo a la paella 😭🥘.`;
+  const url = location.href.split("#")[0];
+  carta(`<div class="gordo">${ganas ? "🏆" : "😭"}</div><h1>${ganas ? "¡Has salvado la paella!" : "Ya es arroz con cosas"}</h1>
+    <p>${ganas ? "El chef de la tele se ha vuelto a su plató y la paella sigue sin chorizo. El iaio está orgulloso de ti, aunque no te lo va a decir."
+               : "Alguien ha conseguido echarle de todo. En algún lugar, una abuela valenciana acaba de sentir un escalofrío."}</p>
+    <p><b>Espantados: ${espantados}</b>${ganas ? " · Pureza: " + Math.round(pureza) + " %" : " · Llegaste hasta: " + NIVELES[nivel].n}</p>
+    <button class="btn" id="otra" type="button">Otra vez</button>
+    <a class="btn" style="background:linear-gradient(180deg,#5fe08f,#1fa855 55%,#137a3b);color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt + " ¿Y tú? " + url)}">Enviar por WhatsApp</a><br>
+    <a class="btn sec" href="./">Volver al test</a>`);
+  $("otra").onclick = menu;
+}
+
+menu();
+requestAnimationFrame(cuadro);
+</script>
+</body>
+</html>
