@@ -146,17 +146,43 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
 .chispa{position:fixed;pointer-events:none;z-index:10;color:var(--oro);font-size:18px;text-shadow:0 0 10px #ffb43c;animation:chispa .7s ease-out forwards}
 @keyframes chispa{to{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(200deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.op{display:flex;align-items:center;gap:13px;padding:11px 14px}
+.op::before{display:none}
+.dibujo{flex:none;width:54px;height:54px;display:grid;place-items:center;font-size:31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf0,var(--perga2));border:2px solid var(--oro-osc);box-shadow:inset 0 0 10px rgba(150,100,30,.35),0 3px 6px rgba(60,30,0,.3);transition:transform .3s}
+.op:hover .dibujo{transform:rotate(-12deg) scale(1.18)}
+.habla{font-family:Cinzel,Georgia,serif;letter-spacing:.16em;text-transform:uppercase;margin:16px 0 0}
+#frase-delibera{margin-top:6px;min-height:4.2em}
+#frase-delibera::after{content:"▍";color:var(--oro-osc);animation:titila .8s steps(2) infinite}
+#grito{font-family:"Cinzel Decorative",serif;font-weight:900;font-size:clamp(28px,8vw,48px);line-height:1.1;margin:4px 0 0;min-height:1.2em;opacity:0;text-shadow:0 0 22px rgba(255,210,100,.95),0 2px 0 #fff}
+#grito.sale{animation:grita .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes grita{from{opacity:0;transform:scale(.2) rotate(-8deg)}to{opacity:1;transform:none}}
+.voz{position:fixed;top:18px;right:12px;z-index:20;width:44px;height:44px;border-radius:50%;border:2px solid var(--oro);background:rgba(10,14,42,.75);font-size:20px;cursor:pointer;box-shadow:0 0 14px rgba(232,193,90,.5)}
+/* 3D */
+#lienzo3d{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.con3d [data-hueco="paella"]{width:min(310px,78vw);height:200px;padding:0}
+.con3d [data-hueco="paella"] .emoji-gordo{visibility:hidden}
+.con3d .halo::after{display:none}
+.con3d .escudo{border-color:transparent;background:radial-gradient(circle,rgba(255,236,170,.75),transparent 66%);box-shadow:none;animation:none;width:190px;height:190px;border-radius:50%}
+.con3d .escudo .emoji-gordo{visibility:hidden}
+.casa-mini{transition:transform .35s}
+.casa-mini:hover{transform:perspective(520px) rotateY(16deg) rotateX(8deg) scale(1.06)}
+.gira3d{animation:gira3d .55s cubic-bezier(.2,.9,.3,1.1) both;transform-origin:50% 50%}
+@keyframes gira3d{from{transform:perspective(900px) rotateY(-75deg) scale(.9);opacity:0}to{transform:perspective(900px) rotateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.gira3d{animation:none}}
 </style>
 </head>
 <body>
 <div id="cielo" aria-hidden="true"></div>
+<canvas id="lienzo3d" aria-hidden="true"></canvas>
+<button id="voz" class="voz" type="button" aria-pressed="true" title="Voz de la paella">🔊</button>
 <div class="senyera"></div>
 <div class="escuela">Muy Antigua Escuela de Magia y Sobremesa <i>✦</i> La Terreta <i>✦</i> Fundada en 1987</div>
 <main>
 
 <section id="inicio" class="pantalla activa">
   <div class="tarjeta centro">
-    <span class="halo"><span class="emoji-gordo baila">🥘</span></span>
+    <span class="halo" data-hueco="paella"><span class="emoji-gordo baila">🥘</span></span>
     <h1>La Paella Seleccionadora</h1>
     <p class="sub">¿A qué casa de la terreta perteneces?</p>
     <p class="adorno">✦ ✧ ✦</p>
@@ -189,7 +215,7 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
 <section id="test" class="pantalla">
   <div class="progreso"><i id="barra"></i></div>
   <div class="num" id="num"></div>
-  <div class="tarjeta">
+  <div class="tarjeta" id="carta">
     <h2 id="pregunta" tabindex="-1"></h2>
     <div id="opciones"></div>
   </div>
@@ -197,8 +223,10 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
 
 <section id="delibera" class="pantalla">
   <div class="tarjeta centro">
-    <span class="halo"><span class="emoji-gordo">🥘</span></span>
+    <span class="halo" data-hueco="paella"><span class="emoji-gordo">🥘</span></span>
+    <p class="peque habla">La paella te habla:</p>
     <p id="frase-delibera" aria-live="polite"></p>
+    <p id="grito" aria-live="assertive"></p>
   </div>
 </section>
 
@@ -206,7 +234,7 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
   <div class="tarjeta">
     <div class="banda">
       <div class="peque">La paella ha hablado. Eres de la…</div>
-      <div class="escudo"><span class="emoji-gordo" id="r-emoji"></span></div>
+      <div class="escudo" data-hueco="moneda"><span class="emoji-gordo" id="r-emoji"></span></div>
       <h2 id="r-nombre" tabindex="-1"></h2>
       <div class="lema" id="r-lema"></div>
     </div>
@@ -232,6 +260,9 @@ const CASAS = {
     mini:"Maestros de pociones del parking",
     lema:"«La última y nos vamos.»",
     desc:"Eres hijo de la Ruta. Tu fin de semana empieza el jueves y termina cuando alguien te encuentra. Dominas el arte ancestral de las pociones: mezclas siete líquidos en un cubalitro, el resultado brilla en la oscuridad y tú te lo bebes con una seguridad que asusta. Llevas gafas de sol de noche, mascas chicle sin chicle y llamas «tete» a todo ser vivo, incluidas las farolas.",
+    voz:"Mmm… Huelo a chicle de menta y a parking. Tú no duermes desde el jueves, ¿eh, tete?",
+    vara:"una pajita fluorescente de cubalitro", nucleo:"una gota de poción que brilla en la oscuridad",
+    guardian:{C:"un flamenco hinchable con gafas de sol", E:"un búho que no duerme desde 1993", F:"un rat penat con silbato"},
     fundador:"Mestre Ximo Bakalao",
     titulo:"Alquimista del parking e inventor del bombo",
     historia:"Dicen que nació en una cabina de DJ y que su primera palabra fue «¡HU-HA!». Destiló la primera poción de la casa en el maletero de un Ford Fiesta, con un embudo y mucha fe. En 1993 salió a «por hielo» y todavía no ha vuelto, aunque hay quien jura que sigue bailando en algún parking, esperando a que amanezca.",
@@ -245,9 +276,12 @@ const CASAS = {
       ["Enemigo natural","El amanecer. Y las madres que llaman a las 9."],
       ["Te llevas bien con","Casa de la Pólvora: a los dos os gusta que tiemble el suelo."]]},
   C:{nombre:"Casa del Caloret",corto:"Caloret",emoji:"🕶️",color:"#e6399b",
-    mini:"Gandia, gomina y morenazo",
+    mini:"Gandia, mazaos y morenazo",
     lema:"«En plan, literal, nano.»",
     desc:"Eres puro paseo marítimo. Tu moreno tiene nombre de mueble («caoba brillo») y tu camiseta es dos tallas menos porque «así respira el bíceps». Vas a la playa a todo menos a bañarte, a la discoteca a todo menos a bailar, y al gimnasio a hacerte fotos. Tienes un primo en cada puerta de cada disco y un drama nuevo cada martes.",
+    voz:"Uy, cuánta gomina… Me deslumbra ese moreno. Aquí no hay ninguna duda, nano.",
+    vara:"un palo de selfi extensible", nucleo:"un pelo de tupé endurecido con gomina",
+    guardian:{T:"un pavo real con tupé", E:"un gallo de corral en tirantes", F:"un caniche recién salido de la peluquería que no le teme a nada"},
     fundador:"La Jessi de Gandia",
     titulo:"Primera persona de la historia en ir a la playa a no bañarse",
     historia:"Llegó al paseo de Gandia en el verano del 87 y no se ha ido. Inventó el moreno de cabina, las pestañas que hacen corriente y la frase «yo es que soy muy de verdad». Mantuvo una discusión con su ex, el Jonny, que empezó en una rotonda y aún no ha terminado. Los sabios dicen que su tupé se ve desde Ibiza.",
@@ -264,6 +298,9 @@ const CASAS = {
     mini:"Pueblo, bancal y bocadillo XXL",
     lema:"«Això ho pague jo.»",
     desc:"Eres pueblo puro. Te levantas a las 5 sin despertador y a las 9:30 ya llevas medio día vivido y un bocadillo que no cabe en la foto. Nadie sale de tu casa sin catorce kilos de naranjas, tres alcachofas y una opinión sobre el tiempo. Defiendes la paella verdadera con tu vida y has dicho «això ho pague jo» tantas veces que el camarero ya ni trae la cuenta.",
+    voz:"Huelo a cacau y a cremaet… Tú a mí me respetas. Contigo no hay chorizo que valga.",
+    vara:"una barra de pan de ayer, dura como una piedra", nucleo:"un cacau del collaret",
+    guardian:{T:"un burro que sabe volver solo a casa", C:"un gato de bancal, gordo, que finge no conocerte", F:"un jabalí que se come las naranjas del vecino"},
     fundador:"El tío Batiste",
     titulo:"Señor de los bancales y guardián del cacau del collaret",
     historia:"Predice la lluvia con la rodilla y acierta más que el telediario. Un día fue «un momentet» al campo y volvió tres días después con una cosecha entera y sin dar explicaciones. Cuentan que se pasó cuarenta años almorzando en la misma mesa del mismo bar, y que la silla, por respeto, ya no la ocupa nadie.",
@@ -280,6 +317,9 @@ const CASAS = {
     mini:"Falla, traca y cero tímpanos",
     lema:"«Si no tiembla el suelo, no ha pasado nada.»",
     desc:"Eres pólvora con piernas. Mides la felicidad en decibelios y consideras que un cumpleaños sin traca es una reunión de vecinos. Llevas desde el 20 de marzo contando los días que faltan para el 1 de marzo. Tu médico te ha dicho que oyes un 40 % menos; tú le has contestado «¿QUÉ?».",
+    voz:"¿QUÉ? ¡Habla más alto, que con tanto petardo no te oigo! Da igual, ya sé adónde vas.",
+    vara:"una mecha de fallero encendida", nucleo:"pólvora de traca",
+    guardian:{T:"un dragón de cartón piedra", C:"un caballo de cabalgata con lentejuelas", E:"una gallina que no se asusta ni con un masclet"},
     fundador:"La tía Amparín",
     titulo:"Fallera mayor perpetua y terror de los vecinos",
     historia:"Tiró su primera traca antes de aprender a andar. Lleva el moño tan tirante que no ha podido cerrar los ojos desde 1974. Fundó la casa el día en que le dijeron «aquí no se pueden tirar petardos», frase que interpretó, con razón, como una provocación. Llora todos los años en la Cremà y al día siguiente ya está pagando la falla siguiente.",
@@ -296,74 +336,75 @@ const CASAS = {
 
 const PREGUNTAS = [
  ["Son las 7 de la mañana de un domingo. ¿Dónde estás?",[
-  ["T","En un parking, con gafas de sol, diciendo «la última y nos vamos». Desde el viernes."],
-  ["C","Volviendo de la disco por el paseo, con los zapatos en la mano y el drama en el móvil."],
-  ["E","En pie desde las 5. A las 9:30 hay almuerzo y hay que ir haciendo hambre."],
-  ["F","Despertando al barrio a petardazos. Si yo no duermo, aquí no duerme nadie."]]],
+  ["T","En un parking, con gafas de sol, diciendo «la última y nos vamos». Desde el viernes.","🚗"],
+  ["C","Volviendo de la disco por el paseo, con los zapatos en la mano y el drama en el móvil.","👠"],
+  ["E","En pie desde las 5. A las 9:30 hay almuerzo y hay que ir haciendo hambre.","🐓"],
+  ["F","Despertando al barrio a petardazos. Si yo no duermo, aquí no duerme nadie.","🧨"]]],
  ["Alguien le pone chorizo a la paella delante de ti.",[
-  ["T","Yo le he echado cosas peores a un cubalitro y aquí sigo, tete."],
-  ["C","Mientras lleve proteína… ¿Cuántos macros tiene eso, nano?"],
-  ["E","Llamo a la policía. Y luego a mi abuela, que es peor."],
-  ["F","Le tiro un petardo a los pies. Como advertencia."]]],
+  ["T","Yo le he echado cosas peores a un cubalitro y aquí sigo, tete.","🧪"],
+  ["C","Mientras lleve proteína… ¿Cuántos macros tiene eso, nano?","💪"],
+  ["E","Llamo a la policía. Y luego a mi abuela, que es peor.","🚨"],
+  ["F","Le tiro un petardo a los pies. Como advertencia.","🎇"]]],
  ["¿Qué bebes?",[
-  ["T","Una poción propia: lleva siete ingredientes, brilla en la oscuridad y no puedo decirte más."],
-  ["C","Batido de proteínas de día y botella con bengala en el reservado de noche."],
-  ["E","Cremaet. Quemado como Dios manda, con su corteza de limón y sus granos de café."],
-  ["F","Una cerveza caliente en vaso de plástico, sujetada cuatro horas de pie en la plaza."]]],
+  ["T","Una poción propia: lleva siete ingredientes, brilla en la oscuridad y no puedo decirte más.","⚗️"],
+  ["C","Batido de proteínas de día y botella con bengala en el reservado de noche.","🍾"],
+  ["E","Cremaet. Quemado como Dios manda, con su corteza de limón y sus granos de café.","☕"],
+  ["F","Una cerveza caliente en vaso de plástico, sujetada cuatro horas de pie en la plaza.","🍺"]]],
  ["Tu vehículo:",[
-  ["T","Un Ford Fiesta con el maletero abierto que hace de discoteca. No se mueve del parking desde 1993."],
-  ["C","Un Seat León amarillo con alerón, neones y música para que se entere todo el paseo."],
-  ["E","Un tractor. O un cuatro latas con una caja de naranjas de copiloto."],
-  ["F","A pie, detrás de la charanga. Tres horas para hacer doscientos metros."]]],
+  ["T","Un Ford Fiesta con el maletero abierto que hace de discoteca. No se mueve del parking desde 1993.","📻"],
+  ["C","Un Seat León amarillo con alerón, neones y música para que se entere todo el paseo.","🏎️"],
+  ["E","Un tractor. O un cuatro latas con una caja de naranjas de copiloto.","🚜"],
+  ["F","A pie, detrás de la charanga. Tres horas para hacer doscientos metros.","🎺"]]],
  ["¿Cuál es tu sonido favorito?",[
-  ["T","Un bombo a 160 pulsaciones y un señor gritando «¡HU-HA!»."],
-  ["C","El «pi-pi» del coche al cerrarlo y que se gire toda la terraza."],
-  ["E","El «xup-xup» del caldo y un vecino dándome la razón."],
-  ["F","Un terremoto final que te recoloca los órganos."]]],
+  ["T","Un bombo a 160 pulsaciones y un señor gritando «¡HU-HA!».","🔊"],
+  ["C","El «pi-pi» del coche al cerrarlo y que se gire toda la terraza.","🔑"],
+  ["E","El «xup-xup» del caldo y un vecino dándome la razón.","🍲"],
+  ["F","Un terremoto final que te recoloca los órganos.","💥"]]],
  ["Un amigo de fuera te suelta: «Alicante, Castellón, Valencia… es todo lo mismo, ¿no?»",[
-  ["T","Le explico las diferencias por discotecas. Con fechas, DJ y capacidad del parking."],
-  ["C","«Es todo lo mismo menos Gandia, que es otro planeta, nano.»"],
-  ["E","Le digo que Castellón existe, que yo he estado, y le doy una bolsa de naranjas para que reflexione."],
-  ["F","Le explico la diferencia entre Fallas, Hogueras y la Magdalena durante dos horas y con efectos sonoros."]]],
+  ["T","Le explico las diferencias por discotecas. Con fechas, DJ y capacidad del parking.","💿"],
+  ["C","«Es todo lo mismo menos Gandia, que es otro planeta, nano.»","🏖️"],
+  ["E","Le digo que Castellón existe, que yo he estado, y le doy una bolsa de naranjas para que reflexione.","🍊"],
+  ["F","Le explico la diferencia entre Fallas, Hogueras y la Magdalena durante dos horas y con efectos sonoros.","🎆"]]],
  ["Tu look:",[
-  ["T","Gafas de sol de noche, chándal fosforito y una mandíbula con vida propia."],
-  ["C","Tirantes dos tallas menos, moreno caoba y pestañas que hacen corriente."],
-  ["E","Camisa de cuadros, navaja en el bolsillo y las manos como raíces de olivo."],
-  ["F","Blusón de la falla, pañuelo al cuello y un olor a pólvora que no sale ni con lejía."]]],
+  ["T","Gafas de sol de noche, chándal fosforito y una mandíbula con vida propia.","🕶️"],
+  ["C","Tirantes dos tallas menos, moreno caoba y pestañas que hacen corriente.","💅"],
+  ["E","Camisa de cuadros, navaja en el bolsillo y las manos como raíces de olivo.","🧑‍🌾"],
+  ["F","Blusón de la falla, pañuelo al cuello y un olor a pólvora que no sale ni con lejía.","🧣"]]],
  ["Hace 12 grados. ¿Cómo reaccionas?",[
-  ["T","Ni me entero. No noto la temperatura desde el 92."],
-  ["C","Tirantes igual. El frío es mental y yo he venido a lucir."],
-  ["E","«Esto le viene bien al campo.» (Lo digo siempre, haga el tiempo que haga.)"],
-  ["F","Enciendo algo. Lo que sea. El fuego es calor."]]],
+  ["T","Ni me entero. No noto la temperatura desde el 92.","🫠"],
+  ["C","Tirantes igual. El frío es mental y yo he venido a lucir.","🎽"],
+  ["E","«Esto le viene bien al campo.» (Lo digo siempre, haga el tiempo que haga.)","🌱"],
+  ["F","Enciendo algo. Lo que sea. El fuego es calor.","🕯️"]]],
  ["Tu frase más repetida:",[
-  ["T","«La última y nos vamos.»"],
-  ["C","«En plan, literal. Yo es que soy muy de verdad.»"],
-  ["E","«Això ho pague jo.»"],
-  ["F","«Senyor pirotècnic, pot començar la mascletà!»"]]],
+  ["T","«La última y nos vamos.»","🍹"],
+  ["C","«En plan, literal. Yo es que soy muy de verdad.»","🤳"],
+  ["E","«Això ho pague jo.»","💶"],
+  ["F","«Senyor pirotècnic, pot començar la mascletà!»","📣"]]],
  ["Elige un superpoder:",[
-  ["T","Aguantar 72 horas despierto y fichar el lunes a mi hora."],
-  ["C","Ponerme moreno con la luz de la nevera."],
-  ["E","Predecir la lluvia con la rodilla."],
-  ["F","Distinguir el calibre de un petardo por el sonido, a dos kilómetros."]]],
+  ["T","Aguantar 72 horas despierto y fichar el lunes a mi hora.","🦉"],
+  ["C","Ponerme moreno con la luz de la nevera.","☀️"],
+  ["E","Predecir la lluvia con la rodilla.","🌧️"],
+  ["F","Distinguir el calibre de un petardo por el sonido, a dos kilómetros.","👂"]]],
  ["¿Qué llevas siempre encima?",[
-  ["T","Chicles. Muchos chicles. Y una bolsita de «Lacasitos», entre comillas."],
-  ["C","Gomina, un espejo y el móvil con la pantalla rota."],
-  ["E","Una navaja, cuerda y una bolsa de plástico «por si veo algo»."],
-  ["F","Un mechero. Y no fumo."]]],
+  ["T","Chicles. Muchos chicles. Y una bolsita de «Lacasitos», entre comillas.","🍬"],
+  ["C","Gomina, un espejo y el móvil con la pantalla rota.","🪞"],
+  ["E","Una navaja, cuerda y una bolsa de plástico «por si veo algo».","🛍️"],
+  ["F","Un mechero. Y no fumo.","🔥"]]],
  ["Noche de la Cremà. Arde la falla. ¿Qué haces?",[
-  ["T","Creo que es una rave. Pregunto quién pincha."],
-  ["C","Cuarenta selfis con el fuego detrás. Es que la luz sale guapísima."],
-  ["E","Sufro. Con esa madera me hacía un cobertizo, y con las brasas, paella para trescientos."],
-  ["F","Lloro. Un año esperando para quemar una fortuna, y mañana empiezo a ahorrar para la siguiente."]]]
+  ["T","Creo que es una rave. Pregunto quién pincha.","🎧"],
+  ["C","Cuarenta selfis con el fuego detrás. Es que la luz sale guapísima.","📸"],
+  ["E","Sufro. Con esa madera me hacía un cobertizo, y con las brasas, paella para trescientos.","🪵"],
+  ["F","Lloro. Un año esperando para quemar una fortuna, y mañana empiezo a ahorrar para la siguiente.","😭"]]]
 ];
 
 const FRASES = [
-  "La paella está oliendo tus respuestas…",
-  "Detectando restos de chorizo en tu historial…",
-  "Contando cuántas horas llevas despierto…",
+  "Mmm… Déjame que te huela las respuestas…",
+  "Estoy buscando restos de chorizo en tu historial…",
+  "Contando cuántas horas llevas sin dormir…",
   "Midiendo tu moreno en la escala caoba…",
   "Consultando con tu iaia. Dice que estás muy delgado…",
-  "Xe, ya está. Lo tiene clarísimo."
+  "A ver, a ver… Xe, qué cabeza más dura.",
+  "Calla un momentet, que me estoy concentrando…"
 ];
 
 const $ = id => document.getElementById(id);
@@ -378,6 +419,7 @@ function el(tag, clase, texto){
 }
 function pantalla(id){
   document.querySelectorAll(".pantalla").forEach(p => p.classList.toggle("activa", p.id === id));
+  document.body.dataset.pantalla = id;
   window.scrollTo({top:0});
 }
 function baraja(a){ a = a.slice(); for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]} return a; }
@@ -415,12 +457,15 @@ function pinta(){
   $("num").textContent = "Pregunta " + (i+1) + " de " + PREGUNTAS.length;
   $("pregunta").textContent = texto;
   const caja = $("opciones"); caja.innerHTML = "";
-  baraja(ops).forEach(([casa, t]) => {
-    const b = el("button","op",t); b.type = "button";
+  baraja(ops).forEach(([casa, t, ico]) => {
+    const b = el("button","op"); b.type = "button";
+    const d = el("span","dibujo",ico); d.setAttribute("aria-hidden","true");
+    b.appendChild(d); b.appendChild(el("span",null,t));
     b.onclick = () => elige(casa, b);
     caja.appendChild(b);
   });
   $("pregunta").focus({preventScroll:true});
+  const carta = $("carta"); carta.classList.remove("gira3d"); void carta.offsetWidth; carta.classList.add("gira3d");
 }
 function elige(casa, boton){
   if(bloqueo) return; bloqueo = true;
@@ -428,20 +473,39 @@ function elige(casa, boton){
   puntos[casa]++; ultima[casa] = i; i++;
   setTimeout(() => i < PREGUNTAS.length ? pinta() : delibera(), 260);
 }
-function delibera(){
+const espera = ms => new Promise(r => setTimeout(r, ms));
+let conVoz = true;
+function di(texto){
+  if(!conVoz || !("speechSynthesis" in window)) return;
+  try {
+    const u = new SpeechSynthesisUtterance(texto.replace(/[«»…]/g, " "));
+    u.lang = "es-ES"; u.pitch = .55; u.rate = .95; speechSynthesis.speak(u);
+  } catch(e){}
+}
+async function escribe(texto, ms){
+  const p = $("frase-delibera"); p.textContent = "";
+  for(const ch of texto){ p.textContent += ch; await espera(ms); }
+}
+async function delibera(){
   $("barra").style.width = "100%";
+  $("grito").textContent = ""; $("grito").classList.remove("sale");
   pantalla("delibera");
-  let k = 0; $("frase-delibera").textContent = FRASES[0];
-  const t = setInterval(() => {
-    k++;
-    if(k < FRASES.length) $("frase-delibera").textContent = FRASES[k];
-    else { clearInterval(t); resultado(); }
-  }, 1150);
+  const c = CASAS[clasificacion()[0]];
+  for(const f of baraja(FRASES).slice(0, 2)){ await escribe(f, 26); await espera(750); }
+  di(c.voz); await escribe(c.voz, 34); await espera(900);
+  await escribe("Pues lo tengo clarísimo. Tú vas a la…", 40); await espera(500);
+  const grito = "¡" + c.nombre.toUpperCase() + "!";
+  di(c.nombre + "!"); $("grito").textContent = grito; $("grito").style.color = c.color; $("grito").classList.add("sale");
+  confeti(c.emoji);
+  await espera(2300);
+  resultado();
 }
 function clasificacion(){
   return ORDEN.slice().sort((a,b) => puntos[b]-puntos[a] || ultima[b]-ultima[a]);
 }
 let textoCompartir = "";
+const may = s => s.charAt(0).toUpperCase() + s.slice(1);
+const CARACTER = ["solo funciona después de almorzar","se enciende sola a partir de las 3 de la mañana","es muy poco flexible, como tu abuela","suelta chispas si alguien dice «paella de chorizo»","nunca se le acaba la batería","huele un poco a pólvora"];
 function resultado(){
   const orden = clasificacion(), c = CASAS[orden[0]], total = PREGUNTAS.length;
   $("resultado").style.setProperty("--casa", c.color);
@@ -451,7 +515,9 @@ function resultado(){
   $("r-desc").textContent = c.desc;
   const ficha = $("r-ficha"); ficha.innerHTML = "";
   [["Fundador de tu casa", c.fundador + ", " + c.titulo.charAt(0).toLowerCase() + c.titulo.slice(1) + "."],
-   ["Bestia mítica", c.bestia + ". " + c.bestiaDesc]].concat(c.ficha).forEach(([k,v]) => {
+   ["Bestia mítica", c.bestia + ". " + c.bestiaDesc],
+   ["Tu espíritu guardián", may(c.guardian[orden[1]]) + ". Acude cuando gritas «¡Xe, au!» y espanta a los malos espíritus, a los lunes y a la gente que le pone cebolla."],
+   ["Tu varita", may(c.vara) + ", con núcleo de " + CASAS[orden[1]].nucleo + ". Mide " + (19 + puntos[orden[0]]*2) + " cm y " + CARACTER[puntos[orden[0]] % CARACTER.length] + "."]].concat(c.ficha).forEach(([k,v]) => {
     const li = el("li"); li.appendChild(el("b",null,k)); li.appendChild(document.createTextNode(v));
     ficha.appendChild(li);
   });
@@ -468,11 +534,11 @@ function resultado(){
   });
   const url = location.href.split("#")[0];
   textoCompartir = "La Paella Seleccionadora me ha puesto en la " + c.nombre + " " + c.emoji + " " + c.lema +
-    " ¿Y a ti? " + url;
+    " Mi espíritu guardián es " + c.guardian[orden[1]] + ". ¿Y a ti? " + url;
   $("wa").href = "https://wa.me/?text=" + encodeURIComponent(textoCompartir);
+  window.casa3d = {color:c.color, emoji:c.emoji, n:Date.now()};
   pantalla("resultado");
   $("r-nombre").focus({preventScroll:true});
-  confeti(c.emoji);
 }
 function confeti(emoji){
   if(matchMedia("(prefers-reduced-motion:reduce)").matches) return;
@@ -512,6 +578,10 @@ function chispas(boton){
   }
 }
 function verLeyenda(){ pantalla("leyenda"); $("leyenda-titulo").focus({preventScroll:true}); }
+$("voz").onclick = () => {
+  conVoz = !conVoz; $("voz").textContent = conVoz ? "🔊" : "🔇"; $("voz").setAttribute("aria-pressed", conVoz);
+  if(!conVoz && "speechSynthesis" in window) speechSynthesis.cancel();
+};
 $("empezar").onclick = empezar;
 $("empezar2").onclick = empezar;
 $("ver-leyenda").onclick = verLeyenda;
@@ -524,6 +594,216 @@ $("copiar").onclick = async () => {
   catch(e){ b.textContent = "No se ha podido copiar"; }
   setTimeout(() => b.textContent = "Copiar resultado", 2000);
 };
+</script>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches){
+  try { iniciar(); } catch(e){ console.warn("Sin 3D:", e); document.documentElement.classList.remove("con3d"); }
+}
+
+function iniciar(){
+  const lienzo = document.getElementById("lienzo3d");
+  const renderer = new THREE.WebGLRenderer({canvas:lienzo, alpha:true, antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const escena = new THREE.Scene();
+  const FOV = 35, DIST = 10;
+  const cam = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+  cam.position.z = DIST;
+  const VIS_H = 2 * Math.tan(THREE.MathUtils.degToRad(FOV/2)) * DIST;
+  function talla(){
+    renderer.setSize(innerWidth, innerHeight, false);
+    cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+  }
+  talla(); addEventListener("resize", talla);
+
+  // Luces
+  escena.add(new THREE.HemisphereLight(0xfff3d6, 0x3a2a60, 1.6));
+  const sol = new THREE.DirectionalLight(0xffffff, 2.4); sol.position.set(3, 6, 8); escena.add(sol);
+  const magia = new THREE.PointLight(0xffb040, 60, 30); magia.position.set(0, -1.5, 4); escena.add(magia);
+
+  // Textura redonda para partículas
+  function texturaPunto(){
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d"), r = g.createRadialGradient(32,32,0,32,32,32);
+    r.addColorStop(0,"rgba(255,255,255,1)"); r.addColorStop(.35,"rgba(255,235,170,.8)"); r.addColorStop(1,"rgba(255,200,80,0)");
+    g.fillStyle = r; g.fillRect(0,0,64,64);
+    return new THREE.CanvasTexture(c);
+  }
+  const punto = texturaPunto();
+  const matPuntos = (color, size, opacity) => new THREE.PointsMaterial({
+    color, size, map:punto, transparent:true, opacity, depthWrite:false, blending:THREE.AdditiveBlending, sizeAttenuation:true});
+
+  // ---------- Paella ----------
+  const paella = new THREE.Group(), giro = new THREE.Group();
+  paella.add(giro); escena.add(paella);
+  const std = (color, o={}) => new THREE.MeshStandardMaterial(Object.assign({color, roughness:.7, metalness:0}, o));
+  const sarten = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.28, .24, 56), std(0x3b3e48, {metalness:.55, roughness:.35}));
+  giro.add(sarten);
+  const borde = new THREE.Mesh(new THREE.TorusGeometry(1.5, .045, 12, 64), std(0xaab0bd, {metalness:.7, roughness:.25}));
+  borde.rotation.x = Math.PI/2; borde.position.y = .12; giro.add(borde);
+  for(const s of [-1, 1]){
+    const asa = new THREE.Mesh(new THREE.TorusGeometry(.32, .06, 10, 24, Math.PI), std(0xc9261d, {roughness:.4}));
+    asa.rotation.x = s * Math.PI/2; asa.position.set(0, .1, s*1.5); giro.add(asa);
+  }
+  const arroz = new THREE.Mesh(new THREE.CylinderGeometry(1.43, 1.43, .05, 56), std(0xeaa921, {roughness:.9}));
+  arroz.position.y = .11; giro.add(arroz);
+
+  const disco = rmax => { const a = Math.random()*Math.PI*2, r = Math.sqrt(Math.random())*rmax; return [Math.cos(a)*r, Math.sin(a)*r, r]; };
+  const N = 460, granos = new THREE.InstancedMesh(new THREE.SphereGeometry(.05, 6, 5), std(0xffffff, {roughness:.8}), N);
+  const m = new THREE.Object3D(), col = new THREE.Color(), c1 = new THREE.Color(0xffd766), c2 = new THREE.Color(0xe2921a), c3 = new THREE.Color(0x9c5213);
+  for(let i=0;i<N;i++){
+    const [x, z, r] = disco(1.38);
+    m.position.set(x, .135 + Math.random()*.02, z); m.rotation.set(0, Math.random()*Math.PI, 0); m.scale.set(1.7, .6, .8); m.updateMatrix();
+    granos.setMatrixAt(i, m.matrix);
+    col.copy(c1).lerp(c2, Math.random()); if(r > 1.15 && Math.random() < .5) col.lerp(c3, .6);
+    granos.setColorAt(i, col);
+  }
+  giro.add(granos);
+  function reparte(geo, mat, n, rmax, y, pon){
+    for(let i=0;i<n;i++){
+      const o = new THREE.Mesh(geo, mat), [x, z] = disco(rmax);
+      o.position.set(x, y, z); pon(o, i); giro.add(o);
+    }
+  }
+  reparte(new THREE.CapsuleGeometry(.035, .34, 4, 8), std(0x4f9a2f), 13, 1.15, .17, o => o.rotation.set(0, Math.random()*Math.PI, Math.PI/2));
+  reparte(new THREE.SphereGeometry(.09, 10, 8), std(0xf6ecd2), 10, 1.2, .17, o => { o.scale.set(1.4, .5, .9); o.rotation.y = Math.random()*Math.PI; });
+  reparte(new THREE.DodecahedronGeometry(.15), std(0xa5602a, {roughness:.9}), 7, 1.05, .2, o => { o.scale.y = .7; o.rotation.set(Math.random(), Math.random()*3, Math.random()); });
+  const limon = new THREE.SphereGeometry(.24, 14, 10, 0, Math.PI*.55), matLimon = std(0xf7e03c, {side:THREE.DoubleSide, roughness:.5});
+  for(let i=0;i<4;i++){
+    const o = new THREE.Mesh(limon, matLimon), a = i*Math.PI/2 + .4;
+    o.position.set(Math.cos(a)*1.02, .2, Math.sin(a)*1.02); o.rotation.set(Math.PI/2, 0, -a); giro.add(o);
+  }
+  const romero = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .7, 6), std(0x2f6b2a));
+  romero.rotation.set(0, .6, Math.PI/2); romero.position.y = .21; giro.add(romero);
+
+  // Chispas que orbitan la paella
+  const orbita = new THREE.Group(); paella.add(orbita);
+  {
+    const n = 70, p = new Float32Array(n*3);
+    for(let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, r = 1.9 + Math.random()*.6; p.set([Math.cos(a)*r, (Math.random()-.5)*1.1, Math.sin(a)*r], i*3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+    orbita.add(new THREE.Points(g, matPuntos(0xffd36b, .16, .95)));
+  }
+  paella.scale.setScalar(0); paella.visible = false;
+
+  // ---------- Medallón de la casa ----------
+  const moneda = new THREE.Group(); escena.add(moneda);
+  const oro = std(0xe8c15a, {metalness:.75, roughness:.28});
+  const canto = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .16, 64, 1, true), oro); canto.rotation.x = Math.PI/2; moneda.add(canto);
+  const aro = new THREE.Mesh(new THREE.TorusGeometry(1, .08, 14, 72), oro); moneda.add(aro);
+  const lienzoCara = document.createElement("canvas"); lienzoCara.width = lienzoCara.height = 512;
+  const texCara = new THREE.CanvasTexture(lienzoCara); texCara.colorSpace = THREE.SRGBColorSpace;
+  const matCara = new THREE.MeshStandardMaterial({map:texCara, roughness:.45, metalness:.15});
+  const cara = new THREE.Mesh(new THREE.CircleGeometry(1, 64), matCara); cara.position.z = .081; moneda.add(cara);
+  const cruz = new THREE.Mesh(new THREE.CircleGeometry(1, 64), matCara); cruz.position.z = -.081; cruz.rotation.y = Math.PI; moneda.add(cruz);
+  function pintaCara(color, emoji){
+    const g = lienzoCara.getContext("2d");
+    const r = g.createRadialGradient(256, 200, 20, 256, 256, 280);
+    r.addColorStop(0, "#ffffff"); r.addColorStop(.25, color); r.addColorStop(1, "#1a0d05");
+    g.fillStyle = r; g.fillRect(0, 0, 512, 512);
+    g.strokeStyle = "#f3d27a"; g.lineWidth = 10; g.beginPath(); g.arc(256, 256, 214, 0, Math.PI*2); g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.arc(256, 256, 196, 0, Math.PI*2); g.stroke();
+    g.fillStyle = "#f3d27a"; g.font = "28px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    for(let i=0;i<12;i++){ const a = i*Math.PI/6; g.fillText("✦", 256 + Math.cos(a)*232, 256 + Math.sin(a)*232); }
+    g.font = "250px serif"; g.fillText(emoji, 256, 272);
+    texCara.needsUpdate = true;
+  }
+  moneda.scale.setScalar(0); moneda.visible = false;
+
+  // Estallido de partículas
+  const NB = 260, posB = new Float32Array(NB*3), velB = new Float32Array(NB*3);
+  const geoB = new THREE.BufferGeometry(); geoB.setAttribute("position", new THREE.BufferAttribute(posB, 3));
+  const matB = matPuntos(0xffffff, .2, 0); const estallido = new THREE.Points(geoB, matB); estallido.frustumCulled = false; escena.add(estallido);
+  function estalla(x, y, color){
+    for(let i=0;i<NB;i++){
+      posB.set([x, y, 0], i*3);
+      const a = Math.random()*Math.PI*2, b = Math.acos(2*Math.random()-1), v = 1.5 + Math.random()*5;
+      velB.set([Math.sin(b)*Math.cos(a)*v, Math.sin(b)*Math.sin(a)*v, Math.cos(b)*v*.6], i*3);
+    }
+    matB.color.set(color).lerp(new THREE.Color(0xffffff), .35); matB.opacity = 1; geoB.attributes.position.needsUpdate = true;
+  }
+
+  // Polvo mágico con profundidad
+  const ND = 240, posD = new Float32Array(ND*3);
+  for(let i=0;i<ND;i++) posD.set([(Math.random()-.5)*16, (Math.random()-.5)*12, -8 + Math.random()*13], i*3);
+  const geoD = new THREE.BufferGeometry(); geoD.setAttribute("position", new THREE.BufferAttribute(posD, 3));
+  const polvo = new THREE.Points(geoD, matPuntos(0xffe9a8, .07, .55)); polvo.frustumCulled = false; escena.add(polvo);
+
+  // ---------- Colocación sobre los huecos de la página ----------
+  function hueco(tipo){
+    for(const e of document.querySelectorAll('[data-hueco="' + tipo + '"]')) if(e.offsetParent !== null) return e.getBoundingClientRect();
+    return null;
+  }
+  function coloca(obj, r, diametro, dt){
+    let meta = 0;
+    if(r && r.width){
+      const visW = VIS_H * cam.aspect;
+      obj.position.x = ((r.left + r.width/2) / innerWidth * 2 - 1) * visW/2;
+      obj.position.y = -((r.top + r.height/2) / innerHeight * 2 - 1) * VIS_H/2;
+      meta = Math.min(r.width / innerWidth * visW, r.height / innerHeight * VIS_H) / diametro;
+      obj.visible = true;
+    }
+    const s = obj.scale.x + (meta - obj.scale.x) * (1 - Math.exp(-dt*6));
+    obj.scale.setScalar(s);
+    if(!meta && s < .01) obj.visible = false;
+    return meta;
+  }
+
+  const puntero = {x:0, y:0, sx:0, sy:0};
+  addEventListener("pointermove", e => { puntero.x = e.clientX/innerWidth*2 - 1; puntero.y = e.clientY/innerHeight*2 - 1; });
+  addEventListener("deviceorientation", e => {
+    if(e.gamma == null) return;
+    puntero.x = THREE.MathUtils.clamp(e.gamma/35, -1, 1); puntero.y = THREE.MathUtils.clamp((e.beta - 45)/35, -1, 1);
+  });
+
+  document.documentElement.classList.add("con3d");
+  const reloj = new THREE.Clock(); let vista = -1, tCasa = 0, vel = .6, pendiente = false;
+  const ambar = new THREE.Color(0xffb040), tmp = new THREE.Color();
+
+  function cuadro(){
+    requestAnimationFrame(cuadro);
+    if(document.hidden) return;
+    const dt = Math.min(reloj.getDelta(), .05), t = reloj.elapsedTime;
+    const donde = document.body.dataset.pantalla || "inicio", delibera = donde === "delibera";
+    puntero.sx += (puntero.x - puntero.sx) * .06; puntero.sy += (puntero.y - puntero.sy) * .06;
+
+    // Paella
+    const sp = coloca(paella, hueco("paella"), 3.0, dt);
+    vel += ((delibera ? 9 : .6) - vel) * (1 - Math.exp(-dt*2.5));
+    giro.rotation.y += dt * vel;
+    orbita.rotation.y -= dt * (delibera ? 3.5 : .5);
+    paella.rotation.x = .95 + puntero.sy*.22 + Math.sin(t*1.1)*.05;
+    paella.rotation.z = -puntero.sx*.25 + Math.sin(t*.8)*.06;
+    paella.position.y += Math.sin(t*1.7) * .1 * (sp || paella.scale.x);
+    if(delibera) magia.color.copy(tmp.setHSL((t*.45) % 1, .95, .6)); else magia.color.lerp(ambar, .05);
+
+    // Medallón
+    const c = window.casa3d;
+    if(c && c.n !== vista){ vista = c.n; pintaCara(c.color, c.emoji); moneda.scale.setScalar(0); tCasa = t; pendiente = true; }
+    const r = hueco("moneda"); coloca(moneda, r, 2.25, dt);
+    if(r && pendiente && t - tCasa > .15){ pendiente = false; estalla(moneda.position.x, moneda.position.y, c.color); }
+    const e = 1 - Math.pow(1 - Math.min((t - tCasa)/1.8, 1), 3);
+    moneda.rotation.y = (1 - e)*Math.PI*8 + Math.sin(t*1.1)*.5 + puntero.sx*.5;
+    moneda.rotation.x = puntero.sy*.3 + Math.sin(t*.9)*.08;
+
+    // Estallido
+    if(matB.opacity > .001){
+      for(let i=0;i<NB*3;i++){ posB[i] += velB[i]*dt; velB[i] *= (1 - dt*1.6); }
+      geoB.attributes.position.needsUpdate = true; matB.opacity *= (1 - dt*1.1);
+    }
+    // Polvo
+    for(let i=0;i<ND;i++){
+      posD[i*3+1] += dt*.12; posD[i*3+2] += dt*.5;
+      if(posD[i*3+2] > 6){ posD[i*3+2] = -8; posD[i*3+1] = (Math.random()-.5)*12; }
+    }
+    geoD.attributes.position.needsUpdate = true;
+    polvo.rotation.y = puntero.sx*.12; polvo.rotation.x = puntero.sy*.08;
+
+    renderer.render(escena, cam);
+  }
+  cuadro();
+}
 </script>
 </body>
 </html>
