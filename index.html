@@ -509,7 +509,9 @@ function di(texto){
 }
 async function escribe(texto, ms){
   const p = $("frase-delibera"); p.textContent = "";
+  window.paellaHabla = true;
   for(const ch of texto){ p.textContent += ch; await espera(ms); }
+  window.paellaHabla = false;
 }
 async function delibera(){
   $("barra").style.width = "100%";
@@ -521,6 +523,7 @@ async function delibera(){
   await escribe("Pues lo tengo clarísimo. Tú vas a la…", 40); await espera(500);
   const grito = "¡" + c.nombre.toUpperCase() + "!";
   di(c.nombre + "!"); $("grito").textContent = grito; $("grito").style.color = c.color; $("grito").classList.add("sale");
+  window.paellaHabla = true; setTimeout(() => window.paellaHabla = false, 1500);
   confeti(c.emoji);
   await espera(2300);
   resultado();
@@ -551,7 +554,10 @@ const ESCENAS = {
  ninot:[
   [["🌊","⛰️","🌱","🏙️"],"No pienses. La paella ya lo sabe."],
   [["☀️","🌙","⏰"],"Rápido, que se pasa el arroz."],
-  [["🔥","💧","🍚","💥"],"La última. Prometido."]]
+  [["🔥","💧","🍚","💥"],"Una más, va, que no cuesta nada."],
+  [["🧵","🪡","👗"],"Visita al indumentarista."],
+  [["👻","😱","🏃"],"Simulacro de peligro."],
+  [["👶","📛","🎉"],"El bautizo. Después hay convite, claro."]]
 };
 const CUCHARA = [
  ["¿Debajo de qué árbol te echarías la siesta?",[
@@ -573,7 +579,22 @@ const CUCHARA = [
 const NINOT = [
  ["Elige sin pensar:",[[0,"Mar","🌊"],[1,"Montaña","⛰️"],[2,"Huerta","🌱"],[3,"Ciudad","🏙️"]]],
  ["Otra vez, rápido:",[[0,"Día","☀️"],[1,"Noche","🌙"],[2,"Siesta","😴"],[3,"Madrugada","🌅"]]],
- ["Y la última:",[[0,"Fuego","🔥"],[1,"Agua","💧"],[2,"Arroz","🍚"],[3,"Ruido","💥"]]]
+ ["Una más:",[[0,"Fuego","🔥"],[1,"Agua","💧"],[2,"Arroz","🍚"],[3,"Ruido","💥"]]],
+ ["¿Qué lleva puesto tu ninot?",[
+  ["con blusón de fallero y pañuelo al cuello","Blusón de fallero y pañuelo al cuello.","👕"],
+  ["con gafas de sol y riñonera cruzada","Gafas de sol y riñonera cruzada.","🕶️"],
+  ["con una boina calada hasta las cejas","Una boina calada hasta las cejas.","🧢"],
+  ["con peineta y tres moños","Peineta y tres moños. Va a todas partes así.","👑"]]],
+ ["Cuando hay peligro, ¿qué hace?",[
+  ["Ante el peligro, tira una traca y sale corriendo","Tira una traca y sale corriendo.","🧨"],
+  ["Ante el peligro, se hace el dormido hasta que pasa todo","Se hace el dormido hasta que pasa todo.","😴"],
+  ["Ante el peligro, invita al enemigo a almorzar y lo deja sin ganas de pelear","Invita al enemigo a almorzar. Nadie pelea después de un bocadillo así.","🥖"],
+  ["Ante el peligro, le da la chapa al enemigo hasta que se rinde","Le da la chapa al enemigo hasta que se rinde.","🗣️"]]],
+ ["Y la última: ¿cómo lo vas a llamar?",[
+  ["Vicentet","Vicentet.","🧒"],
+  ["Amparito","Amparito.","👧"],
+  ["Batiste","Batiste, como el iaio.","👴"],
+  ["Xe","«Xe». Así viene cuando llamas a cualquiera.","📣"]]]
 ];
 const GUARDIANES = [
  ["una gaviota que roba bocadillos","una medusa fosforita","un pulpo secándose al sol","una gamba roja de Dénia"],
@@ -604,7 +625,7 @@ function finExtra(){
     extras.cuchara = {corto, largo: "Cuchara de madera de " + e[0] + ", con " + e[1] + " en el núcleo. " + e[2] + "."};
   } else {
     const g = GUARDIANES[e[0]][e[1]];
-    extras.ninot = {corto: g, largo: may(g) + ". " + LLEGADAS[e[2]] + " Acude cuando gritas «¡Xe, au!» y espanta a los lunes y a la gente que le pone cebolla a la paella."};
+extras.ninot = {corto: g + " de nombre " + e[5], largo: may(g) + " " + e[3] + ", de nombre " + e[5] + ". " + LLEGADAS[e[2]] + " " + e[4] + ". Acude cuando gritas «¡Xe, au!» y espanta a los lunes y a la gente que le pone cebolla a la paella."};
   }
   const ico = modo === "cuchara" ? "🥄" : "🎭";
   modo = "casa";
@@ -770,7 +791,7 @@ function iniciar(){
   borde.rotation.x = Math.PI/2; borde.position.y = .12; giro.add(borde);
   for(const s of [-1, 1]){
     const asa = new THREE.Mesh(new THREE.TorusGeometry(.32, .06, 10, 24, Math.PI), std(0xc9261d, {roughness:.4}));
-    asa.rotation.x = s * Math.PI/2; asa.position.set(0, .1, s*1.5); giro.add(asa);
+    asa.rotation.set(Math.PI/2, 0, -s*Math.PI/2); asa.position.set(s*1.5, .1, 0); giro.add(asa);
   }
   const arroz = new THREE.Mesh(new THREE.CylinderGeometry(1.43, 1.43, .05, 56), std(0xeaa921, {roughness:.9}));
   arroz.position.y = .11; giro.add(arroz);
@@ -788,7 +809,7 @@ function iniciar(){
   giro.add(granos);
   function reparte(geo, mat, n, rmax, y, pon){
     for(let i=0;i<n;i++){
-      const o = new THREE.Mesh(geo, mat), [x, z] = disco(rmax);
+      const o = new THREE.Mesh(geo, mat), a = Math.random()*Math.PI*2, r = 1.0 + Math.random()*.3, x = Math.cos(a)*r, z = Math.sin(a)*r;
       o.position.set(x, y, z); pon(o, i); giro.add(o);
     }
   }
@@ -801,7 +822,25 @@ function iniciar(){
     o.position.set(Math.cos(a)*1.02, .2, Math.sin(a)*1.02); o.rotation.set(Math.PI/2, 0, -a); giro.add(o);
   }
   const romero = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .7, 6), std(0x2f6b2a));
-  romero.rotation.set(0, .6, Math.PI/2); romero.position.y = .21; giro.add(romero);
+  romero.rotation.set(0, .3, Math.PI/2); romero.position.set(0, .21, -1.18); giro.add(romero);
+
+  // Cara: ojos, cejas y boca (la paella habla)
+  const cara3d = new THREE.Group(); cara3d.position.y = .2; giro.add(cara3d);
+  const blanco = std(0xffffff, {roughness:.3}), negro = std(0x1a1208, {roughness:.4});
+  const ojos = [], pupilas = [];
+  for(const s of [-1, 1]){
+    const o = new THREE.Mesh(new THREE.SphereGeometry(.27, 24, 16), blanco); o.scale.set(1, .45, 1.15); o.position.set(s*.5, .06, -.42);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(.12, 16, 12), negro); p.scale.y = .5; p.position.set(s*.5, .17, -.38);
+    const brillo = new THREE.Mesh(new THREE.SphereGeometry(.04, 8, 8), blanco); brillo.position.set(s*.5 + .05, .22, -.44);
+    const ceja = new THREE.Mesh(new THREE.CapsuleGeometry(.04, .3, 4, 8), std(0x5a2d0c)); ceja.rotation.set(0, s*.25, Math.PI/2); ceja.position.set(s*.5, .1, -.82);
+    cara3d.add(o, p, brillo, ceja); ojos.push(o); pupilas.push(p);
+  }
+  const labio = new THREE.Mesh(new THREE.CircleGeometry(.5, 40), std(0xb3261e, {roughness:.5})); labio.rotation.x = -Math.PI/2; labio.position.set(0, .03, .45);
+  const boca = new THREE.Mesh(new THREE.CircleGeometry(.42, 40), std(0x3a070b, {roughness:.8})); boca.rotation.x = -Math.PI/2; boca.position.set(0, .04, .45);
+  const lengua = new THREE.Mesh(new THREE.CircleGeometry(.2, 24), std(0xf08a9b, {roughness:.6})); lengua.rotation.x = -Math.PI/2; lengua.position.set(0, .05, .6);
+  const sonrisa = new THREE.Mesh(new THREE.TorusGeometry(.42, .05, 10, 32, Math.PI), std(0x7a1410)); sonrisa.rotation.x = Math.PI/2; sonrisa.position.set(0, .06, .3);
+  cara3d.add(labio, boca, lengua, sonrisa);
+  let abre = 0;
 
   // Chispas que orbitan la paella
   const orbita = new THREE.Group(); paella.add(orbita);
@@ -897,9 +936,19 @@ function iniciar(){
     // Paella
     const sp = coloca(paella, hueco("paella"), 3.0, dt);
     vel += ((delibera ? 9 : .6) - vel) * (1 - Math.exp(-dt*2.5));
-    giro.rotation.y += dt * vel;
+    giro.rotation.y = Math.sin(t*.7) * .1;
+    const habla = !!window.paellaHabla;
+    const meta = habla ? .3 + .7 * Math.abs(Math.sin(t*13)) * (.55 + .45*Math.sin(t*4.7)) : 0;
+    abre += (meta - abre) * (1 - Math.exp(-dt*22));
+    const a = Math.max(abre, .001);
+    labio.scale.set(.75 + a*.3, a*.95 + .001, 1); boca.scale.set(.75 + a*.3, a*.95 + .001, 1); lengua.scale.set(1, a, 1);
+    labio.visible = boca.visible = lengua.visible = abre > .04; sonrisa.visible = !labio.visible;
+    const parpadeo = (t % 3.6) < .13 ? .1 : 1;
+    ojos.forEach(o => o.scale.z = 1.15 * parpadeo);
+    pupilas.forEach((p, j) => { p.visible = parpadeo === 1; p.position.x = (j ? .5 : -.5) + puntero.sx*.08; p.position.z = -.38 + puntero.sy*.08; });
+    if(habla) paella.position.y += Math.sin(t*9) * .02;
     orbita.rotation.y -= dt * (delibera ? 3.5 : .5);
-    paella.rotation.x = .95 + puntero.sy*.22 + Math.sin(t*1.1)*.05;
+    paella.rotation.x = 1.12 + puntero.sy*.18 + Math.sin(t*1.1)*.05;
     paella.rotation.z = -puntero.sx*.25 + Math.sin(t*.8)*.06;
     paella.position.y += Math.sin(t*1.7) * .1 * (sp || paella.scale.x);
     if(delibera) magia.color.copy(tmp.setHSL((t*.45) % 1, .95, .6)); else magia.color.lerp(ambar, .05);
