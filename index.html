@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Paella Seleccionadora · ¿A qué casa de la terreta perteneces?</title>
+<meta name="description" content="El test definitivo de la Comunitat Valenciana. 12 preguntas, 4 casas y una paella que te juzga. ¿Mascletà, Paella, Horchata o Taronja?">
+<meta property="og:title" content="La Paella Seleccionadora 🥘">
+<meta property="og:description" content="12 preguntas, 4 casas y una paella que te juzga. ¿A qué casa de la terreta perteneces?">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥘</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --crema:#fdf6e6; --tinta:#1d2a4d; --azul:#1f4fa3; --azul-osc:#14346e;
+  --naranja:#f28c1b; --rojo:#d8342b; --amarillo:#f7c325; --verde:#5a8f3c;
+  --casa:var(--azul);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100vh; color:var(--tinta);
+  font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif; font-size:17px; line-height:1.5;
+  background-color:var(--crema);
+  background-image:
+    radial-gradient(circle at 0 0, rgba(31,79,163,.10) 0 14px, transparent 15px),
+    radial-gradient(circle at 60px 60px, rgba(242,140,27,.12) 0 14px, transparent 15px),
+    linear-gradient(rgba(31,79,163,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31,79,163,.07) 1px, transparent 1px);
+  background-size:120px 120px,120px 120px,60px 60px,60px 60px;
+}
+.senyera{height:14px;background:repeating-linear-gradient(180deg,var(--amarillo) 0 2px,var(--rojo) 2px 4px);border-bottom:3px solid var(--azul)}
+main{max-width:680px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0}
+.pantalla{display:none;animation:entra .45s ease both}
+.pantalla.activa{display:block}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.tarjeta{background:#fff;border:3px solid var(--tinta);border-radius:22px;padding:26px 22px;box-shadow:7px 7px 0 var(--tinta)}
+.centro{text-align:center}
+.emoji-gordo{font-size:88px;line-height:1;display:inline-block}
+.baila{animation:baila 2.4s ease-in-out infinite}
+@keyframes baila{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg) translateY(-6px)}}
+h1{font-size:clamp(34px,8.5vw,54px);font-weight:800;margin:10px 0 6px;color:var(--azul-osc)}
+.sub{font-size:19px;font-weight:600;margin:0 0 14px}
+.peque{font-size:14.5px;opacity:.75}
+
+.btn{
+  font:inherit;font-weight:800;font-size:19px;cursor:pointer;color:#fff;background:var(--rojo);
+  border:3px solid var(--tinta);border-radius:16px;padding:14px 26px;box-shadow:5px 5px 0 var(--tinta);
+  transition:transform .1s,box-shadow .1s;display:inline-block;text-decoration:none
+}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--tinta)}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--tinta)}
+.btn.sec{background:#fff;color:var(--tinta);font-size:16px;padding:11px 18px}
+.btn.wa{background:#1fa855}
+.btn:focus-visible,.op:focus-visible{outline:4px solid var(--naranja);outline-offset:3px}
+
+.casas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0 6px}
+.casa-mini{border:3px solid var(--tinta);border-radius:16px;padding:12px 10px;text-align:center;color:#fff;font-weight:800}
+.casa-mini span{display:block;font-size:38px}
+.casa-mini small{display:block;font-weight:600;font-size:13px;opacity:.95;line-height:1.25;margin-top:2px}
+
+.progreso{height:16px;border:3px solid var(--tinta);border-radius:99px;background:#fff;overflow:hidden;margin-bottom:8px}
+.progreso i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--amarillo) 0 10px,var(--rojo) 10px 20px);transition:width .4s}
+.num{font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--azul);margin-bottom:14px}
+#pregunta{font-size:clamp(23px,5.6vw,30px);font-weight:800;margin-bottom:18px}
+.op{
+  display:block;width:100%;text-align:left;font:inherit;font-weight:600;cursor:pointer;color:var(--tinta);
+  background:var(--crema);border:3px solid var(--tinta);border-radius:14px;padding:13px 15px;margin-bottom:11px;
+  box-shadow:4px 4px 0 var(--tinta);transition:transform .1s,box-shadow .1s,background .15s
+}
+.op:hover{background:#ffe9b8;transform:translate(-1px,-1px)}
+.op:active,.op.elegida{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--tinta);background:var(--amarillo)}
+
+#delibera .emoji-gordo{animation:gira 1.1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+#frase-delibera{font-size:21px;font-weight:800;min-height:3.2em;margin:18px 0 0}
+
+#resultado .tarjeta{border-color:var(--tinta)}
+.banda{background:var(--casa);color:#fff;margin:-26px -22px 20px;padding:26px 20px 22px;border-radius:18px 18px 0 0;border-bottom:3px solid var(--tinta);text-align:center}
+.banda .peque{opacity:.95;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.banda h2{font-size:clamp(34px,9vw,52px);font-weight:800;margin:4px 0 8px}
+.lema{font-family:Fraunces,Georgia,serif;font-size:20px;font-style:italic}
+.ficha{list-style:none;padding:0;margin:18px 0}
+.ficha li{padding:11px 0;border-bottom:2px dashed rgba(29,42,77,.25)}
+.ficha b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--casa)}
+.barras{margin:20px 0 6px}
+.barra{display:grid;grid-template-columns:104px 1fr 44px;align-items:center;gap:8px;margin-bottom:8px;font-weight:800;font-size:14.5px}
+.barra .riel{height:16px;border:2.5px solid var(--tinta);border-radius:99px;background:#fff;overflow:hidden}
+.barra .riel i{display:block;height:100%;width:0;transition:width 1s .3s}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+.aviso{margin-top:34px;text-align:center}
+
+.confeti{position:fixed;top:-60px;font-size:30px;pointer-events:none;z-index:9;animation:cae linear forwards}
+@keyframes cae{to{transform:translateY(115vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="senyera"></div>
+<main>
+
+<section id="inicio" class="pantalla activa">
+  <div class="tarjeta centro">
+    <span class="emoji-gordo baila">🥘</span>
+    <h1>La Paella Seleccionadora</h1>
+    <p class="sub">¿A qué casa de la terreta perteneces?</p>
+    <p>Doce preguntas. Cuatro casas. Una paella milenaria que te mira por dentro y te juzga. Responde con sinceridad: <b>ella sabe si le pones guisantes.</b></p>
+    <p style="margin:22px 0 6px"><button class="btn" id="empezar">Ponme la paella en la cabeza</button></p>
+    <p class="peque">(Está vacía. Tranquilidad.)</p>
+    <div class="casas">
+      <div class="casa-mini" style="background:var(--rojo)"><span>🧨</span>Mascletà<small>Pólvora, ruido y cero tímpanos</small></div>
+      <div class="casa-mini" style="background:#c98a00"><span>🥘</span>Paella<small>Guardianes del arroz verdadero</small></div>
+      <div class="casa-mini" style="background:var(--verde)"><span>🥤</span>Horchata<small>«Ja vorem» como estilo de vida</small></div>
+      <div class="casa-mini" style="background:var(--naranja)"><span>🍊</span>Taronja<small>Te regalan 14 kilos sin preguntar</small></div>
+    </div>
+  </div>
+</section>
+
+<section id="test" class="pantalla">
+  <div class="progreso"><i id="barra"></i></div>
+  <div class="num" id="num"></div>
+  <div class="tarjeta">
+    <h2 id="pregunta" tabindex="-1"></h2>
+    <div id="opciones"></div>
+  </div>
+</section>
+
+<section id="delibera" class="pantalla">
+  <div class="tarjeta centro">
+    <span class="emoji-gordo">🥘</span>
+    <p id="frase-delibera" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="resultado" class="pantalla">
+  <div class="tarjeta">
+    <div class="banda">
+      <div class="peque">La paella ha hablado. Eres de…</div>
+      <span class="emoji-gordo" id="r-emoji"></span>
+      <h2 id="r-nombre" tabindex="-1"></h2>
+      <div class="lema" id="r-lema"></div>
+    </div>
+    <p id="r-desc"></p>
+    <ul class="ficha" id="r-ficha"></ul>
+    <h3>Tu análisis de sangre</h3>
+    <div class="barras" id="r-barras"></div>
+    <div class="acciones">
+      <a class="btn wa" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <button class="btn sec" id="copiar">Copiar resultado</button>
+      <button class="btn sec" id="repetir">Repetir (la paella no olvida)</button>
+    </div>
+  </div>
+</section>
+
+<p class="aviso peque">Test sin ninguna base científica, pero con mucho fundamento.<br>Ninguna paella ha sido maltratada. Algún arroz con cosas, sí.</p>
+</main>
+
+<script>
+const CASAS = {
+  M:{nombre:"Casa Mascletà",corto:"Mascletà",emoji:"🧨",color:"#d8342b",
+    lema:"«Si no tiembla el suelo, no ha pasado nada.»",
+    desc:"Eres pólvora con piernas. Mides la felicidad en decibelios y consideras que un cumpleaños sin traca es una reunión de vecinos. Llevas desde el 20 de marzo contando los días que faltan para el 1 de marzo. Tu médico te ha dicho que oyes un 40 % menos; tú le has contestado «¿QUÉ?».",
+    ficha:[
+      ["Virtud","Conviertes cualquier cosa en una fiesta. Incluso un entierro, si te dejan."],
+      ["Defecto","Dices «es uno pequeñito» justo antes de reventar un contenedor."],
+      ["Fundadora de la casa","La tía Amparín, que tiró su primera traca antes de aprender a andar."],
+      ["Enemigo natural","El vecino que llama a la policía a las 8:01 de la mañana."],
+      ["Hábitat","Primera fila de la plaza, desde las 11, con una cerveza caliente."],
+      ["Te llevas bien con","Casa Paella: tú pones el fuego y ellos saben qué hacer con él."]]},
+  P:{nombre:"Casa Paella",corto:"Paella",emoji:"🥘",color:"#c98a00",
+    lema:"«Eso no es paella, es arroz con cosas.»",
+    desc:"Eres guardián de la receta sagrada. Sabes los diez ingredientes de memoria y te los tatuarías si no fuera porque tu abuela opina que los tatuajes son de gente que le pone cebolla. Has roto amistades por un guisante. Cuando alguien dice «paella de marisco con chorizo», tú notas una perturbación en el caldo.",
+    ficha:[
+      ["Virtud","Nadie pasa hambre contigo. Nadie come antes de las 15:10, tampoco."],
+      ["Defecto","Corriges paellas ajenas. En voz alta. En casa de otros."],
+      ["Fundador de la casa","El tío Vicent, que lleva 40 años sin dejar que nadie toque el fuego."],
+      ["Enemigo natural","Cualquier cocinero de la tele con ganas de innovar."],
+      ["Hábitat","De pie junto al paellero, cerveza en mano, diciendo «cinco minutets»."],
+      ["Te llevas bien con","Casa Taronja: ellos traen la leña de naranjo y las verduras buenas."]]},
+  H:{nombre:"Casa Horchata",corto:"Horchata",emoji:"🥤",color:"#5a8f3c",
+    lema:"«Ja vorem.»",
+    desc:"Eres la calma hecha persona. No llegas tarde: llegas cuando ya hay mesa. Tu respuesta a todo es «ja vorem», que significa «no», pero con cariño. A 12 grados declaras la ola polar y a 38 dices «pues se está bien». Has convertido mojar el fartó en una disciplina olímpica de fondo.",
+    ficha:[
+      ["Virtud","No te has enfadado desde 2009, y aquello fue porque cerraron la terraza."],
+      ["Defecto","«Ahora voy» puede significar entre diez minutos y el jueves."],
+      ["Fundadora de la casa","La iaia Pepica, que lleva sentada a la fresca desde 1987."],
+      ["Enemigo natural","La gente que camina rápido por la acera, como si fuera a algún sitio."],
+      ["Hábitat","Una terraza con sombra, de las 11 hasta que recogen las sillas."],
+      ["Te llevas bien con","Todas las casas. Discutir cansa muchísimo."]]},
+  T:{nombre:"Casa Taronja",corto:"Taronja",emoji:"🍊",color:"#f28c1b",
+    lema:"«Emporta-te'n una bossa, home.»",
+    desc:"Eres huerta pura. Te levantas a las 6 sin despertador y a las 9:30 ya llevas medio día vivido y un bocadillo que no cabe en la foto. Nadie sale de tu casa sin 14 kilos de naranjas, tres alcachofas y una opinión sobre el tiempo. Has dicho «això ho pague jo» tantas veces que el camarero ya ni trae la cuenta.",
+    ficha:[
+      ["Virtud","Generosidad agresiva. Rechazar tu bolsa de naranjas es declararte la guerra."],
+      ["Defecto","Vas «un momentet» al campo y vuelves cuando ya te han dado por desaparecido."],
+      ["Fundador de la casa","El iaio Batiste, que predice la lluvia con la rodilla y acierta más que el telediario."],
+      ["Enemigo natural","Las naranjas del supermercado. «Eso no sabe a nada.»"],
+      ["Hábitat","El bar a las 9:30, en la mesa del fondo, con el cacau del collaret."],
+      ["Te llevas bien con","Casa Horchata: alguien tiene que escucharte hablar del riego tres horas."]]}
+};
+
+const PREGUNTAS = [
+ ["Son las 14:00 de un día de marzo en València. ¿Dónde estás?",[
+  ["M","En primera fila de la mascletà desde las 11. Ya no oigo por el oído izquierdo y me da igual."],
+  ["P","Vigilando el fuego. La paella no se deja sola: es como un bebé, pero con garrofó."],
+  ["H","En una terraza al solecito. Total, el ruido se oye igual desde aquí."],
+  ["T","Llevo despierto desde las 6. Ya he regado, he almorzado y he opinado del tiempo."]]],
+ ["Alguien le pone chorizo a la paella delante de ti.",[
+  ["P","Llamo a la policía. Y luego a mi abuela, que es peor."],
+  ["M","Le tiro un petardo a los pies. Como advertencia."],
+  ["H","Que cada uno se arruine la vida como quiera. ¿Queda horchata?"],
+  ["T","Me callo, pero a ese no le vuelvo a regalar una naranja en la vida."]]],
+ ["Tu esmorzaret ideal:",[
+  ["T","Bocadillo del tamaño de un antebrazo, cacau del collaret, olivas y cremaet. A las 9:30. Innegociable."],
+  ["H","Horchata y fartons. Mojando. Sin prisa. Tres horas."],
+  ["M","Lo que sea, pero con 40 personas de la falla y una charanga."],
+  ["P","Algo ligero, que luego hay paella y hay que llegar con hambre y con respeto."]]],
+ ["Te invitan a una «paella» en Madrid.",[
+  ["P","Voy solo para tomar notas y denunciar."],
+  ["H","Voy. Es arroz con cosas, pero es gratis."],
+  ["M","Voy y llevo petardos, a ver si animo aquello."],
+  ["T","Voy con mis propias verduras, «por si las de allí no valen»."]]],
+ ["¿Cuál es tu sonido favorito?",[
+  ["M","Un terremoto final que te recoloca los órganos."],
+  ["P","El «xup-xup» del caldo y el silencio solemne antes del socarrat."],
+  ["H","El hielo en el vaso y nadie pidiéndome nada."],
+  ["T","El agua entrando por la acequia y un vecino dándome la razón."]]],
+ ["Un amigo de fuera te suelta: «Alicante, Castellón, Valencia… es todo lo mismo, ¿no?»",[
+  ["M","Le explico la diferencia entre Fallas, Hogueras y la Magdalena durante dos horas y con efectos sonoros."],
+  ["P","Le explico qué arroz se hace en cada comarca. Con mapa."],
+  ["H","«Sí, sí, lo mismo.» No voy a discutir con este calor."],
+  ["T","Le digo que Castellón existe, que yo he estado, y le doy una bolsa de naranjas para que reflexione."]]],
+ ["Tu plan de domingo:",[
+  ["P","Paella en familia a las 14:30 en punto. Quien llega tarde come de pie."],
+  ["H","Playa, sombrilla y sobremesa hasta que se haga de noche."],
+  ["M","Da igual el plan: acaba con alguien tirando una traca."],
+  ["T","Ir «un momentet» al campo y volver seis horas después con 30 kilos de algo."]]],
+ ["Hace 12 grados. ¿Cómo reaccionas?",[
+  ["H","Ola polar. Plumas, bufanda y no salgo de casa hasta mayo."],
+  ["M","Enciendo algo. Lo que sea. El fuego es calor."],
+  ["P","Día de arròs al forn. El clima manda en el menú."],
+  ["T","«Esto le viene bien al campo.» (Lo digo siempre, haga el tiempo que haga.)"]]],
+ ["Tu frase más repetida:",[
+  ["H","«Ja vorem.»"],
+  ["M","«Senyor pirotècnic, pot començar la mascletà!»"],
+  ["P","«Eso es arroz con cosas.»"],
+  ["T","«Això ho pague jo.»"]]],
+ ["Noche de la Cremà. Arde la falla. ¿Qué sientes?",[
+  ["M","Lloro. Un año esperando para quemar una fortuna, y mañana empiezo a ahorrar para la siguiente."],
+  ["P","Hambre. Con esas brasas salía una paella para trescientos."],
+  ["H","Alivio. Por fin se puede dormir y aparcar."],
+  ["T","Pena. Con esa madera yo me hacía un cobertizo."]]],
+ ["Elige un superpoder:",[
+  ["M","Distinguir el calibre de un petardo por el sonido, a dos kilómetros."],
+  ["P","Saber, con solo mirar, que al arroz le queda un minuto."],
+  ["H","Encontrar mesa libre en una terraza en pleno agosto."],
+  ["T","Predecir la lluvia con la rodilla."]]],
+ ["¿Qué llevas siempre encima?",[
+  ["M","Un mechero. Y no fumo."],
+  ["P","Una foto de mi última paella, para enseñarla como quien enseña a sus hijos."],
+  ["H","Gafas de sol y cero prisa."],
+  ["T","Una navaja, cuerda y una bolsa de plástico «por si veo algo»."]]]
+];
+
+const FRASES = [
+  "La paella está oliendo tus respuestas…",
+  "Detectando restos de chorizo en tu historial…",
+  "Midiendo tu tolerancia al ruido en tracas…",
+  "Consultando con tu iaia. Dice que estás muy delgado…",
+  "Calculando cuántas naranjas te caben en el maletero…",
+  "Xe, ya está. Lo tiene clarísimo."
+];
+
+const $ = id => document.getElementById(id);
+let i = 0, puntos, ultima, bloqueo = false;
+
+function pantalla(id){
+  document.querySelectorAll(".pantalla").forEach(p => p.classList.toggle("activa", p.id === id));
+  window.scrollTo({top:0});
+}
+function baraja(a){ a = a.slice(); for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]} return a; }
+
+function empezar(){
+  i = 0; puntos = {M:0,P:0,H:0,T:0}; ultima = {M:-1,P:-1,H:-1,T:-1};
+  pantalla("test"); pinta();
+}
+function pinta(){
+  bloqueo = false;
+  const [texto, ops] = PREGUNTAS[i];
+  $("barra").style.width = (i / PREGUNTAS.length * 100) + "%";
+  $("num").textContent = "Pregunta " + (i+1) + " de " + PREGUNTAS.length;
+  $("pregunta").textContent = texto;
+  const caja = $("opciones"); caja.innerHTML = "";
+  baraja(ops).forEach(([casa, t]) => {
+    const b = document.createElement("button");
+    b.className = "op"; b.type = "button"; b.textContent = t;
+    b.onclick = () => elige(casa, b);
+    caja.appendChild(b);
+  });
+  $("pregunta").focus({preventScroll:true});
+}
+function elige(casa, boton){
+  if(bloqueo) return; bloqueo = true;
+  boton.classList.add("elegida");
+  puntos[casa]++; ultima[casa] = i; i++;
+  setTimeout(() => i < PREGUNTAS.length ? pinta() : delibera(), 260);
+}
+function delibera(){
+  $("barra").style.width = "100%";
+  pantalla("delibera");
+  let k = 0; $("frase-delibera").textContent = FRASES[0];
+  const t = setInterval(() => {
+    k++;
+    if(k < FRASES.length) $("frase-delibera").textContent = FRASES[k];
+    else { clearInterval(t); resultado(); }
+  }, 1150);
+}
+function ganadora(){
+  return Object.keys(puntos).sort((a,b) => puntos[b]-puntos[a] || ultima[b]-ultima[a])[0];
+}
+let textoCompartir = "";
+function resultado(){
+  const g = ganadora(), c = CASAS[g], total = PREGUNTAS.length;
+  $("resultado").style.setProperty("--casa", c.color);
+  $("r-emoji").textContent = c.emoji;
+  $("r-nombre").textContent = c.nombre;
+  $("r-lema").textContent = c.lema;
+  $("r-desc").textContent = c.desc;
+  $("r-ficha").innerHTML = "";
+  c.ficha.forEach(([k,v]) => {
+    const li = document.createElement("li"), b = document.createElement("b");
+    b.textContent = k; li.appendChild(b); li.appendChild(document.createTextNode(v));
+    $("r-ficha").appendChild(li);
+  });
+  const barras = $("r-barras"); barras.innerHTML = "";
+  const orden = Object.keys(puntos).sort((a,b) => puntos[b]-puntos[a] || ultima[b]-ultima[a]);
+  orden.forEach(k => {
+    const pct = Math.round(puntos[k]/total*100);
+    const d = document.createElement("div"); d.className = "barra";
+    d.innerHTML = '<span></span><div class="riel"><i></i></div><span></span>';
+    d.children[0].textContent = CASAS[k].emoji + " " + CASAS[k].corto;
+    d.children[2].textContent = pct + "%";
+    d.querySelector("i").style.background = CASAS[k].color;
+    barras.appendChild(d);
+    setTimeout(() => d.querySelector("i").style.width = pct + "%", 60);
+  });
+  const url = location.href.split("#")[0];
+  textoCompartir = "La Paella Seleccionadora me ha puesto en " + c.nombre + " " + c.emoji + " " + c.lema +
+    " ¿Y a ti? " + url;
+  $("wa").href = "https://wa.me/?text=" + encodeURIComponent(textoCompartir);
+  pantalla("resultado");
+  $("r-nombre").focus({preventScroll:true});
+  confeti(c.emoji);
+}
+function confeti(emoji){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  for(let k=0;k<26;k++){
+    const s = document.createElement("span");
+    s.className = "confeti"; s.textContent = emoji; s.setAttribute("aria-hidden","true");
+    s.style.left = Math.random()*96 + "vw";
+    s.style.animationDuration = (2.2 + Math.random()*2.2) + "s";
+    s.style.animationDelay = Math.random()*0.9 + "s";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 5600);
+  }
+}
+$("empezar").onclick = empezar;
+$("repetir").onclick = () => pantalla("inicio");
+$("copiar").onclick = async () => {
+  const b = $("copiar");
+  try { await navigator.clipboard.writeText(textoCompartir); b.textContent = "¡Copiado, xe!"; }
+  catch(e){ b.textContent = "No se ha podido copiar"; }
+  setTimeout(() => b.textContent = "Copiar resultado", 2000);
+};
+</script>
+</body>
+</html>
