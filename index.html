@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Paella Seleccionadora · ¿A qué casa de la terreta perteneces?</title>
-<meta name="description" content="El test definitivo de la Comunitat Valenciana. 12 preguntas, 4 casas y una paella encantada que te juzga. ¿Tetes, Caloret, Esmorzaret o Pólvora?">
+<meta name="description" content="El test definitivo de la Comunitat Valenciana. 12 preguntas, 4 casas y una paella encantada que te juzga. ¿Tetes, Caloret, Esmorzaret o Falles?">
 <meta property="og:title" content="La Paella Seleccionadora 🥘">
 <meta property="og:description" content="12 preguntas, 4 casas y una paella encantada que te juzga. ¿A qué casa de la terreta perteneces?">
 <meta property="og:type" content="website">
@@ -158,6 +158,8 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
 #grito.sale{animation:grita .9s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes grita{from{opacity:0;transform:scale(.2) rotate(-8deg)}to{opacity:1;transform:none}}
 .voz{position:fixed;top:18px;right:12px;z-index:20;width:44px;height:44px;border-radius:50%;border:2px solid var(--oro);background:rgba(10,14,42,.75);font-size:20px;cursor:pointer;box-shadow:0 0 14px rgba(232,193,90,.5)}
+.simular{display:inline-block;margin-top:14px;color:var(--oro);font-family:Cinzel,Georgia,serif;font-weight:800;letter-spacing:.08em;text-underline-offset:4px;opacity:1}
+.aviso.peque{opacity:1}
 /* 3D */
 #lienzo3d{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .con3d [data-hueco="paella"]{width:min(310px,78vw);height:200px;padding:0}
@@ -251,7 +253,7 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
   </div>
 </section>
 
-<p class="aviso peque">Parodia sin ninguna base científica, pero con mucho fundamento. Los fundadores son inventados.<br>Ninguna paella ha sido maltratada. Algún arroz con cosas, sí.</p>
+<p class="aviso peque">Parodia sin ninguna base científica, pero con mucho fundamento. Los fundadores son inventados.<br>Ninguna paella ha sido maltratada. Algún arroz con cosas, sí.<br><a href="#simular" id="simular" class="simular">✦ Simular una selección ✦</a></p>
 </main>
 
 <script>
@@ -274,7 +276,7 @@ const CASAS = {
       ["Defecto","«La última» es siempre la antepenúltima."],
       ["Hábitat","Un parking, junto a un maletero abierto que hace de discoteca."],
       ["Enemigo natural","El amanecer. Y las madres que llaman a las 9."],
-      ["Te llevas bien con","Casa de la Pólvora: a los dos os gusta que tiemble el suelo."]]},
+      ["Te llevas bien con","Casa de les Falles: a los dos os gusta que tiemble el suelo."]]},
   C:{nombre:"Casa del Caloret",corto:"Caloret",emoji:"🕶️",color:"#e6399b",
     mini:"Gandia, mazaos y morenazo",
     lema:"«En plan, literal, nano.»",
@@ -312,8 +314,8 @@ const CASAS = {
       ["Defecto","Corriges paellas ajenas. En voz alta. En casa de otros."],
       ["Hábitat","El bar a las 9:30, en la mesa del fondo, con el cremaet."],
       ["Enemigo natural","Las naranjas del supermercado. «Eso no sabe a nada.»"],
-      ["Te llevas bien con","Casa de la Pólvora: tú llevas la leña y ellos siempre tienen fuego."]]},
-  F:{nombre:"Casa de la Pólvora",corto:"Pólvora",emoji:"🧨",color:"#d8342b",
+      ["Te llevas bien con","Casa de les Falles: tú llevas la leña y ellos siempre tienen fuego."]]},
+  F:{nombre:"Casa de les Falles",corto:"Falles",emoji:"🧨",color:"#d8342b",
     mini:"Falla, traca y cero tímpanos",
     lema:"«Si no tiembla el suelo, no ha pasado nada.»",
     desc:"Eres pólvora con piernas. Mides la felicidad en decibelios y consideras que un cumpleaños sin traca es una reunión de vecinos. Llevas desde el 20 de marzo contando los días que faltan para el 1 de marzo. Tu médico te ha dicho que oyes un 40 % menos; tú le has contestado «¿QUÉ?».",
@@ -578,6 +580,21 @@ function chispas(boton){
   }
 }
 function verLeyenda(){ pantalla("leyenda"); $("leyenda-titulo").focus({preventScroll:true}); }
+// Simulación: salta el test y va directa a la ceremonia
+const ALIAS = {tetes:"T", caloret:"C", esmorzaret:"E", falles:"F", fallas:"F"};
+function simula(k){
+  if(!CASAS[k]) k = ORDEN[Math.floor(Math.random()*4)];
+  const resto = baraja(ORDEN.filter(x => x !== k)), rep = [3, 2, 0];
+  puntos = {}; ultima = {}; puntos[k] = 7; ultima[k] = 11;
+  resto.forEach((x, j) => { puntos[x] = rep[j]; ultima[x] = 10 - j; });
+  i = PREGUNTAS.length; delibera();
+}
+function miraHash(){
+  const m = location.hash.match(/^#simular(?:=(\w+))?/i);
+  if(m) simula(ALIAS[(m[1] || "").toLowerCase()]);
+}
+$("simular").onclick = e => { e.preventDefault(); simula(); };
+addEventListener("hashchange", miraHash); miraHash();
 $("voz").onclick = () => {
   conVoz = !conVoz; $("voz").textContent = conVoz ? "🔊" : "🔇"; $("voz").setAttribute("aria-pressed", conVoz);
   if(!conVoz && "speechSynthesis" in window) speechSynthesis.cancel();
@@ -744,7 +761,7 @@ function iniciar(){
       meta = Math.min(r.width / innerWidth * visW, r.height / innerHeight * VIS_H) / diametro;
       obj.visible = true;
     }
-    const s = obj.scale.x + (meta - obj.scale.x) * (1 - Math.exp(-dt*6));
+    const s = obj.scale.x + (meta - obj.scale.x) * (1 - Math.exp(-dt*(meta ? 6 : 18)));
     obj.scale.setScalar(s);
     if(!meta && s < .01) obj.visible = false;
     return meta;
