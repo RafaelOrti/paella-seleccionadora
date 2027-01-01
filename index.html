@@ -160,6 +160,19 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
 .voz{position:fixed;top:18px;right:12px;z-index:20;width:44px;height:44px;border-radius:50%;border:2px solid var(--oro);background:rgba(10,14,42,.75);font-size:20px;cursor:pointer;box-shadow:0 0 14px rgba(232,193,90,.5)}
 .simular{display:inline-block;margin-top:14px;color:var(--oro);font-family:Cinzel,Georgia,serif;font-weight:800;letter-spacing:.08em;text-underline-offset:4px;opacity:1}
 .aviso.peque{opacity:1}
+.extra{border:2px solid var(--oro-osc);border-radius:12px;padding:16px 14px;margin:14px 0;background:rgba(255,255,255,.42);text-align:center}
+.extra .dibujo{margin:0 auto 8px}
+.extra b{display:block;font-family:Cinzel,Georgia,serif;letter-spacing:.1em;text-transform:uppercase;color:var(--granate);margin-bottom:10px}
+.extra p{margin:0;font-family:Fraunces,Georgia,serif;font-size:18.5px;line-height:1.45}
+.extra .btn{font-size:15px;padding:11px 20px}
+#extras{margin-bottom:22px}
+.escena{margin:20px 0 0;border:3px solid var(--oro-osc);border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #3a2608,0 0 0 6px var(--oro),0 10px 20px rgba(60,30,0,.35);background:#fff8e1}
+.tablas{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,5vw,30px);height:128px;padding-bottom:16px;background:linear-gradient(180deg,#9fd6ff 0,#d9f0ff 58%,#e9c98a 58%,#d9a95a 100%)}
+.tablas span{font-size:clamp(40px,12vw,58px);line-height:1;display:inline-block;filter:drop-shadow(0 6px 4px rgba(60,30,0,.35));animation:salta 1.8s ease-in-out infinite}
+.tablas span:nth-child(even){animation-name:mece}
+@keyframes salta{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes mece{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.escena figcaption{padding:9px 12px;text-align:center;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:16px;border-top:2px solid var(--oro-osc)}
 /* 3D */
 #lienzo3d{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .con3d [data-hueco="paella"]{width:min(310px,78vw);height:200px;padding:0}
@@ -202,7 +215,7 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
     <h2 tabindex="-1" id="leyenda-titulo">La leyenda de los cuatro fundadores</h2>
     <p class="peque" style="margin:0 0 14px">Tal y como la cuentan en los bares. O sea, cada vez distinta.</p>
     <p class="cuento">Cuentan los viejos que, un domingo de agosto de 1987, cuatro desconocidos acabaron compartiendo mesa en un chiringuito de El Saler, porque no quedaba otra libre y porque ninguno pensaba levantarse.</p>
-    <p class="cuento">Uno venía de una fiesta que había empezado el jueves. Otra venía de Gandia, de no bañarse. El tercero llevaba despierto desde las cinco y ya había almorzado dos veces. La cuarta olía a pólvora y sonreía demasiado.</p>
+    <p class="cuento">Uno venía de una fiesta que había empezado el jueves. Otra venía de Gandia, de no bañarse. El tercero llevaba despierto desde las cinco y ya había almorzado dos veces. La cuarta iba vestida de fallera en pleno agosto, olía a pólvora y sonreía demasiado.</p>
     <p class="cuento">Pidieron una paella para cuatro y, cuando solo quedaba el socarrat, empezó la discusión más larga de la historia de la terreta: <i>quién de ellos era el valenciano de verdad.</i> Duró once horas. Se gritó «xe», «nano» y «tete» en todas las combinaciones posibles. El camarero cerró, se fue a casa, cenó, durmió y volvió.</p>
     <p class="cuento">Como nadie daba su brazo a torcer, decidieron que la propia paella eligiera. Cada uno dejó caer dentro algo suyo: una gota de poción que brillaba en la oscuridad, una pestaña postiza, un cacau del collaret y una chispa. La paella tembló, se puso al rojo y dijo, con voz de iaia: <b>«Xe, ¡callad ya! Yo os reparto.»</b></p>
     <p class="cuento">Desde aquel día, la Paella Seleccionadora se posa sobre la cabeza de quien se lo pide y lo manda a una de las cuatro casas. Nunca se ha equivocado. Y nunca, jamás, ha llevado chorizo.</p>
@@ -220,6 +233,7 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
   <div class="tarjeta" id="carta">
     <h2 id="pregunta" tabindex="-1"></h2>
     <div id="opciones"></div>
+    <figure id="escena" class="escena"></figure>
   </div>
 </section>
 
@@ -242,6 +256,9 @@ h1{font-size:clamp(29px,7.6vw,46px);font-weight:900;margin:14px 0 8px;color:var(
     </div>
     <p id="r-desc"></p>
     <ul class="ficha" id="r-ficha"></ul>
+    <h3>Tu cuchara y tu ninot guardián</h3>
+    <p class="peque" style="margin:6px 0 0">Todo mago de la terreta tiene una cuchara de palo, para comer directamente de la paella, y un ninot guardián que lo protege. Descubre los tuyos.</p>
+    <div id="extras"></div>
     <h3>Tu análisis de sangre</h3>
     <div class="barras" id="r-barras"></div>
     <div class="acciones">
@@ -316,23 +333,23 @@ const CASAS = {
       ["Enemigo natural","Las naranjas del supermercado. «Eso no sabe a nada.»"],
       ["Te llevas bien con","Casa de les Falles: tú llevas la leña y ellos siempre tienen fuego."]]},
   F:{nombre:"Casa de les Falles",corto:"Falles",emoji:"🧨",color:"#d8342b",
-    mini:"Falla, traca y cero tímpanos",
-    lema:"«Si no tiembla el suelo, no ha pasado nada.»",
-    desc:"Eres pólvora con piernas. Mides la felicidad en decibelios y consideras que un cumpleaños sin traca es una reunión de vecinos. Llevas desde el 20 de marzo contando los días que faltan para el 1 de marzo. Tu médico te ha dicho que oyes un 40 % menos; tú le has contestado «¿QUÉ?».",
-    voz:"¿QUÉ? ¡Habla más alto, que con tanto petardo no te oigo! Da igual, ya sé adónde vas.",
+    mini:"Casal, peineta y mascletà",
+    lema:"«Ja queda menys per a Falles.»",
+    desc:"Eres fallero de los pies al moño. Vives en el casal, pagas la cuota de la falla antes que la hipoteca y tu traje vale más que tu coche. Tu año tiene dos épocas: Fallas y «ya queda menos para Fallas». Lloras en la Ofrenda, lloras en la Cremà y lloras cuando ves el precio de la seda. Vendes lotería de la falla a todo ser vivo y consideras que un cumpleaños sin traca es una reunión de vecinos.",
+    voz:"¿QUÉ? ¡Habla más alto, que vengo de la mascletà! Huelo a pólvora, a buñuelo y a laca de moño. Ya sé adónde vas.",
     vara:"una mecha de fallero encendida", nucleo:"pólvora de traca",
-    guardian:{T:"un dragón de cartón piedra", C:"un caballo de cabalgata con lentejuelas", E:"una gallina que no se asusta ni con un masclet"},
+    guardian:{T:"un ninot de cartón piedra que ha cobrado vida", C:"una fallera mayor infantil que no para de saludar", E:"un buñuelo de calabaza del tamaño de una rueda de tractor"},
     fundador:"La tía Amparín",
     titulo:"Fallera mayor perpetua y terror de los vecinos",
-    historia:"Tiró su primera traca antes de aprender a andar. Lleva el moño tan tirante que no ha podido cerrar los ojos desde 1974. Fundó la casa el día en que le dijeron «aquí no se pueden tirar petardos», frase que interpretó, con razón, como una provocación. Llora todos los años en la Cremà y al día siguiente ya está pagando la falla siguiente.",
+    historia:"Tiró su primera traca antes de aprender a andar. Fue fallera mayor infantil, fallera mayor y, desde 1974, fallera mayor «porque lo digo yo». Lleva los tres moños tan tirantes que no ha podido cerrar los ojos desde entonces. Fundó la casa el día en que un vecino le dijo «aquí no se puede montar una carpa», frase que interpretó, con razón, como una provocación. Llora todos los años en la Cremà y al día siguiente ya está pagando la falla del año que viene.",
     bestia:"El Ninot Indultat",
-    bestiaDesc:"El único ninot que sobrevivió al fuego y cobró vida. Vaga por las calles de València en marzo, sonriendo sin parpadear. Es inmune a las llamas, pero huye despavorido de los camiones de la limpieza.",
+    bestiaDesc:"El único ninot que se salvó del fuego por votación popular y cobró vida. Vaga por las calles de València en marzo, sonriendo sin parpadear. Es inmune a las llamas, pero huye despavorido de los camiones de la limpieza.",
     ficha:[
-      ["Asignatura estrella","Explosiones aplicadas. Las prácticas son a las 8 de la mañana, en tu portal."],
-      ["Virtud","Conviertes cualquier cosa en una fiesta. Incluso un entierro, si te dejan."],
-      ["Defecto","Dices «es uno pequeñito» justo antes de reventar un contenedor."],
-      ["Hábitat","Primera fila de la plaza, desde las 11, con una cerveza caliente."],
-      ["Enemigo natural","El vecino que llama a la policía a las 8:01."],
+      ["Asignatura estrella","Explosiones aplicadas y saludo de balcón. Las prácticas son a las 8 de la mañana, en tu portal, con la despertà."],
+      ["Virtud","Montas una fiesta con una carpa, cuatro sillas de plástico y una paella para doscientos."],
+      ["Defecto","Cortas la calle tres semanas y encima le vendes lotería al vecino que no puede sacar el coche."],
+      ["Hábitat","El casal, todo el año. En marzo, la plaza desde las 11, en primera fila."],
+      ["Enemigo natural","El vecino que llama a la policía a las 8:01 y la lluvia el día de la Plantà."],
       ["Te llevas bien con","Casa de l'Esmorzaret: después de la mascletà, alguien tiene que hacer la paella."]]}
 };
 
@@ -341,7 +358,7 @@ const PREGUNTAS = [
   ["T","En un parking, con gafas de sol, diciendo «la última y nos vamos». Desde el viernes.","🚗"],
   ["C","Volviendo de la disco por el paseo, con los zapatos en la mano y el drama en el móvil.","👠"],
   ["E","En pie desde las 5. A las 9:30 hay almuerzo y hay que ir haciendo hambre.","🐓"],
-  ["F","Despertando al barrio a petardazos. Si yo no duermo, aquí no duerme nadie.","🧨"]]],
+  ["F","En la despertà, con la charanga detrás. Si yo no duermo, aquí no duerme nadie.","🧨"]]],
  ["Alguien le pone chorizo a la paella delante de ti.",[
   ["T","Yo le he echado cosas peores a un cubalitro y aquí sigo, tete.","🧪"],
   ["C","Mientras lleve proteína… ¿Cuántos macros tiene eso, nano?","💪"],
@@ -351,17 +368,17 @@ const PREGUNTAS = [
   ["T","Una poción propia: lleva siete ingredientes, brilla en la oscuridad y no puedo decirte más.","⚗️"],
   ["C","Batido de proteínas de día y botella con bengala en el reservado de noche.","🍾"],
   ["E","Cremaet. Quemado como Dios manda, con su corteza de limón y sus granos de café.","☕"],
-  ["F","Una cerveza caliente en vaso de plástico, sujetada cuatro horas de pie en la plaza.","🍺"]]],
+  ["F","Cassalla en el casal y, a las 6 de la mañana, chocolate con buñuelos.","🍩"]]],
  ["Tu vehículo:",[
   ["T","Un Ford Fiesta con el maletero abierto que hace de discoteca. No se mueve del parking desde 1993.","📻"],
   ["C","Un Seat León amarillo con alerón, neones y música para que se entere todo el paseo.","🏎️"],
   ["E","Un tractor. O un cuatro latas con una caja de naranjas de copiloto.","🚜"],
-  ["F","A pie, detrás de la charanga. Tres horas para hacer doscientos metros.","🎺"]]],
+  ["F","A pie, en el pasacalle, detrás de la charanga. Tres horas para hacer doscientos metros.","🎺"]]],
  ["¿Cuál es tu sonido favorito?",[
   ["T","Un bombo a 160 pulsaciones y un señor gritando «¡HU-HA!».","🔊"],
   ["C","El «pi-pi» del coche al cerrarlo y que se gire toda la terraza.","🔑"],
   ["E","El «xup-xup» del caldo y un vecino dándome la razón.","🍲"],
-  ["F","Un terremoto final que te recoloca los órganos.","💥"]]],
+  ["F","«Paquito el Chocolatero» y un terremoto final que te recoloca los órganos.","💥"]]],
  ["Un amigo de fuera te suelta: «Alicante, Castellón, Valencia… es todo lo mismo, ¿no?»",[
   ["T","Le explico las diferencias por discotecas. Con fechas, DJ y capacidad del parking.","💿"],
   ["C","«Es todo lo mismo menos Gandia, que es otro planeta, nano.»","🏖️"],
@@ -371,7 +388,7 @@ const PREGUNTAS = [
   ["T","Gafas de sol de noche, chándal fosforito y una mandíbula con vida propia.","🕶️"],
   ["C","Tirantes dos tallas menos, moreno caoba y pestañas que hacen corriente.","💅"],
   ["E","Camisa de cuadros, navaja en el bolsillo y las manos como raíces de olivo.","🧑‍🌾"],
-  ["F","Blusón de la falla, pañuelo al cuello y un olor a pólvora que no sale ni con lejía.","🧣"]]],
+  ["F","Traje de fallera que vale más que mi coche, tres moños y una peineta que da señal de wifi.","👗"]]],
  ["Hace 12 grados. ¿Cómo reaccionas?",[
   ["T","Ni me entero. No noto la temperatura desde el 92.","🫠"],
   ["C","Tirantes igual. El frío es mental y yo he venido a lucir.","🎽"],
@@ -386,12 +403,12 @@ const PREGUNTAS = [
   ["T","Aguantar 72 horas despierto y fichar el lunes a mi hora.","🦉"],
   ["C","Ponerme moreno con la luz de la nevera.","☀️"],
   ["E","Predecir la lluvia con la rodilla.","🌧️"],
-  ["F","Distinguir el calibre de un petardo por el sonido, a dos kilómetros.","👂"]]],
+  ["F","Aguantar ocho horas de Ofrenda con los tres moños, el ramo y la sonrisa puesta.","💐"]]],
  ["¿Qué llevas siempre encima?",[
   ["T","Chicles. Muchos chicles. Y una bolsita de «Lacasitos», entre comillas.","🍬"],
   ["C","Gomina, un espejo y el móvil con la pantalla rota.","🪞"],
   ["E","Una navaja, cuerda y una bolsa de plástico «por si veo algo».","🛍️"],
-  ["F","Un mechero. Y no fumo.","🔥"]]],
+  ["F","Un mechero, el pañuelo al cuello y un taco de lotería de la falla para vendértela.","🎟️"]]],
  ["Noche de la Cremà. Arde la falla. ¿Qué haces?",[
   ["T","Creo que es una rave. Pregunto quién pincha.","🎧"],
   ["C","Cuarenta selfis con el fuego detrás. Es que la luz sale guapísima.","📸"],
@@ -450,14 +467,19 @@ ORDEN.forEach(k => {
 
 function empezar(){
   i = 0; puntos = {T:0,C:0,E:0,F:0}; ultima = {T:-1,C:-1,E:-1,F:-1};
+  modo = "casa"; lista = PREGUNTAS; extras = {};
   pantalla("test"); pinta();
 }
 function pinta(){
   bloqueo = false;
-  const [texto, ops] = PREGUNTAS[i];
-  $("barra").style.width = (i / PREGUNTAS.length * 100) + "%";
-  $("num").textContent = "Pregunta " + (i+1) + " de " + PREGUNTAS.length;
+  const [texto, ops] = lista[i];
+  $("barra").style.width = (i / lista.length * 100) + "%";
+  $("num").textContent = (modo === "cuchara" ? "Tu cuchara · " : modo === "ninot" ? "Tu ninot guardián · " : "Pregunta ") + (i+1) + " de " + lista.length;
   $("pregunta").textContent = texto;
+  const [figs, pie] = ESCENAS[modo][i], esc = $("escena"); esc.innerHTML = "";
+  const tabla = el("div","tablas"); tabla.setAttribute("aria-hidden","true");
+  figs.forEach((f, j) => { const s = el("span",null,f); s.style.animationDelay = (-j*.45) + "s"; tabla.appendChild(s); });
+  esc.appendChild(tabla); esc.appendChild(el("figcaption",null,pie));
   const caja = $("opciones"); caja.innerHTML = "";
   baraja(ops).forEach(([casa, t, ico]) => {
     const b = el("button","op"); b.type = "button";
@@ -472,8 +494,9 @@ function pinta(){
 function elige(casa, boton){
   if(bloqueo) return; bloqueo = true;
   boton.classList.add("elegida"); chispas(boton);
-  puntos[casa]++; ultima[casa] = i; i++;
-  setTimeout(() => i < PREGUNTAS.length ? pinta() : delibera(), 260);
+  if(modo === "casa"){ puntos[casa]++; ultima[casa] = i; } else elecciones.push(casa);
+  i++;
+  setTimeout(() => i < lista.length ? pinta() : (modo === "casa" ? delibera() : finExtra()), 260);
 }
 const espera = ms => new Promise(r => setTimeout(r, ms));
 let conVoz = true;
@@ -505,7 +528,96 @@ async function delibera(){
 function clasificacion(){
   return ORDEN.slice().sort((a,b) => puntos[b]-puntos[a] || ultima[b]-ultima[a]);
 }
-let textoCompartir = "";
+let textoCompartir = "", casaActual = null, extras = {}, modo = "casa", lista = null, elecciones = [];
+
+const ESCENAS = {
+ casa:[
+  [["🌅","🐓","😵‍💫"],"Domingo, 7:00. El gallo ya está en pie. ¿Y tú?"],
+  [["🌭","👉","🥘","😱"],"Reconstrucción policial de los hechos."],
+  [["🧪","🍹","☕","🍩"],"La carta de bebidas de la escuela."],
+  [["🚗","💨","🚜","🎺"],"Hora punta en la terreta."],
+  [["📢","💥","🙉"],"Nivel de ruido: normal para un martes."],
+  [["🤷","🗺️","😤"],"Tu amigo, a punto de recibir una clase de geografía."],
+  [["🪞","💃","🕺"],"El espejo no opina. La paella, sí."],
+  [["🌡️","🥶","🧣"],"12 °C. Se recomienda no salir de casa."],
+  [["🗣️","💬","🦜"],"Lo dices tanto que el loro ya se lo sabe."],
+  [["🦸","✨","🥘"],"Un gran poder conlleva una gran paella."],
+  [["🎒","🔍","🤨"],"Registro de bolsillos."],
+  [["🎭","🔥","🚒","😢"],"La Cremà: arde un año entero y los bomberos riegan las fachadas."]],
+ cuchara:[
+  [["🌳","😴","💤"],"La siesta, patrimonio inmaterial de la humanidad."],
+  [["🍽️","🤤","🥖"],"La mesa está puesta. No toques nada todavía."],
+  [["🥄","⚔️","🥄"],"Duelo de cucharas en el centro de la paella."]],
+ ninot:[
+  [["🌊","⛰️","🌱","🏙️"],"No pienses. La paella ya lo sabe."],
+  [["☀️","🌙","⏰"],"Rápido, que se pasa el arroz."],
+  [["🔥","💧","🍚","💥"],"La última. Prometido."]]
+};
+const CUCHARA = [
+ ["¿Debajo de qué árbol te echarías la siesta?",[
+  ["naranjo","Un naranjo en flor, oliendo a azahar.","🍊"],
+  ["olivo","Un olivo de mil años que ya lo ha visto todo.","🫒"],
+  ["algarrobo","Un algarrobo, que da sombra de la de verdad.","🌳"],
+  ["palmera","Una palmera de Elche, mirando al mar.","🌴"]]],
+ ["¿Qué no puede faltar nunca en tu mesa?",[
+  ["una pizca de socarrat","El socarrat. Lo demás es trámite.","🔥"],
+  ["una gota de allioli","El allioli, del que pica y se repite.","🧄"],
+  ["una ramita de romero","El romero, puesto al final.","🌿"],
+  ["un grano de garrofó","El garrofó, grande y mantecoso.","🫘"]]],
+ ["¿Cómo comes la paella?",[
+  ["Mide 31 cm y es firme y tradicional: no ha tocado un plato en su vida","Directamente de la paella, como manda la tradición.","🥘"],
+  ["Mide 24 cm y es muy educada: jamás sale de su triángulo","Respetando mi triángulo. Las fronteras son sagradas.","📐"],
+  ["Mide 38 cm, es extensible y no tiene vergüenza: llega hasta el otro lado de la paella","Empiezo por mi trozo y acabo en el del vecino.","🦹"],
+  ["Mide 19 cm y es corta y dura: está hecha para rascar","Yo solo espero al socarrat, rascando.","⛏️"]]]
+];
+const NINOT = [
+ ["Elige sin pensar:",[[0,"Mar","🌊"],[1,"Montaña","⛰️"],[2,"Huerta","🌱"],[3,"Ciudad","🏙️"]]],
+ ["Otra vez, rápido:",[[0,"Día","☀️"],[1,"Noche","🌙"],[2,"Siesta","😴"],[3,"Madrugada","🌅"]]],
+ ["Y la última:",[[0,"Fuego","🔥"],[1,"Agua","💧"],[2,"Arroz","🍚"],[3,"Ruido","💥"]]]
+];
+const GUARDIANES = [
+ ["una gaviota que roba bocadillos","una medusa fosforita","un pulpo secándose al sol","una gamba roja de Dénia"],
+ ["una cabra montesa que no respeta ninguna valla","un búho que lo sabe todo y no dice nada","una lagartija tomando el sol","un jabalí con muy mala leche"],
+ ["un burro que sabe volver solo a casa","un rat penat","un gato de bancal, gordo, que finge no conocerte","un gallo que canta a las 5 para fastidiar"],
+ ["una paloma que no se asusta ni con la mascletà","una cotorra que grita más que tú","el perro del bar, que no se levanta por nadie","un caniche recién salido de la peluquería"]
+];
+const LLEGADAS = ["Aparece envuelto en chispas y dejando olor a traca.","Llega empapado, como si viniera de la Albufera.","Huele a sofrito y todo el mundo lo sigue.","Anuncia su llegada con un petardazo que asusta hasta a los malos espíritus."];
+
+function pintaExtras(){
+  const caja = $("extras"); caja.innerHTML = "";
+  [["cuchara","🥄","Tu cuchara de palo","Elegir mi cuchara"],["ninot","🎭","Tu ninot guardián","Invocar mi ninot guardián"]].forEach(([k, ico, titulo, boton]) => {
+    const d = el("div","extra");
+    d.appendChild(el("span","dibujo",ico)); d.appendChild(el("b",null,titulo));
+    if(extras[k]) d.appendChild(el("p",null,extras[k].largo));
+    else { const b = el("button","btn",boton); b.type = "button"; b.onclick = () => empiezaExtra(k); d.appendChild(b); }
+    caja.appendChild(d);
+  });
+}
+function empiezaExtra(k){
+  modo = k; lista = k === "cuchara" ? CUCHARA : NINOT; i = 0; elecciones = [];
+  pantalla("test"); pinta();
+}
+function finExtra(){
+  const e = elecciones;
+  if(modo === "cuchara"){
+    const corto = "cuchara de madera de " + e[0] + " con núcleo de " + e[1].replace(/^una? /, "");
+    extras.cuchara = {corto, largo: "Cuchara de madera de " + e[0] + ", con " + e[1] + " en el núcleo. " + e[2] + "."};
+  } else {
+    const g = GUARDIANES[e[0]][e[1]];
+    extras.ninot = {corto: g, largo: may(g) + ". " + LLEGADAS[e[2]] + " Acude cuando gritas «¡Xe, au!» y espanta a los lunes y a la gente que le pone cebolla a la paella."};
+  }
+  const ico = modo === "cuchara" ? "🥄" : "🎭";
+  modo = "casa";
+  pantalla("resultado"); pintaExtras(); compartir(); confeti(ico);
+  $("extras").scrollIntoView({block:"center"});
+}
+function compartir(){
+  const c = casaActual, url = location.href.split("#")[0];
+  textoCompartir = "La Paella Seleccionadora me ha puesto en la " + c.nombre + " " + c.emoji + " " + c.lema +
+    (extras.ninot ? " Mi ninot guardián es " + extras.ninot.corto + "." : "") +
+    (extras.cuchara ? " Como con una " + extras.cuchara.corto + "." : "") + " ¿Y a ti? " + url;
+  $("wa").href = "https://wa.me/?text=" + encodeURIComponent(textoCompartir);
+}
 const may = s => s.charAt(0).toUpperCase() + s.slice(1);
 const CARACTER = ["solo funciona después de almorzar","se enciende sola a partir de las 3 de la mañana","es muy poco flexible, como tu abuela","suelta chispas si alguien dice «paella de chorizo»","nunca se le acaba la batería","huele un poco a pólvora"];
 function resultado(){
@@ -517,9 +629,7 @@ function resultado(){
   $("r-desc").textContent = c.desc;
   const ficha = $("r-ficha"); ficha.innerHTML = "";
   [["Fundador de tu casa", c.fundador + ", " + c.titulo.charAt(0).toLowerCase() + c.titulo.slice(1) + "."],
-   ["Bestia mítica", c.bestia + ". " + c.bestiaDesc],
-   ["Tu espíritu guardián", may(c.guardian[orden[1]]) + ". Acude cuando gritas «¡Xe, au!» y espanta a los malos espíritus, a los lunes y a la gente que le pone cebolla."],
-   ["Tu varita", may(c.vara) + ", con núcleo de " + CASAS[orden[1]].nucleo + ". Mide " + (19 + puntos[orden[0]]*2) + " cm y " + CARACTER[puntos[orden[0]] % CARACTER.length] + "."]].concat(c.ficha).forEach(([k,v]) => {
+   ["Bestia mítica", c.bestia + ". " + c.bestiaDesc]].concat(c.ficha).forEach(([k,v]) => {
     const li = el("li"); li.appendChild(el("b",null,k)); li.appendChild(document.createTextNode(v));
     ficha.appendChild(li);
   });
@@ -535,9 +645,7 @@ function resultado(){
     setTimeout(() => relleno.style.width = pct + "%", 60);
   });
   const url = location.href.split("#")[0];
-  textoCompartir = "La Paella Seleccionadora me ha puesto en la " + c.nombre + " " + c.emoji + " " + c.lema +
-    " Mi espíritu guardián es " + c.guardian[orden[1]] + ". ¿Y a ti? " + url;
-  $("wa").href = "https://wa.me/?text=" + encodeURIComponent(textoCompartir);
+  casaActual = c; pintaExtras(); compartir();
   window.casa3d = {color:c.color, emoji:c.emoji, n:Date.now()};
   pantalla("resultado");
   $("r-nombre").focus({preventScroll:true});
@@ -587,6 +695,7 @@ function simula(k){
   const resto = baraja(ORDEN.filter(x => x !== k)), rep = [3, 2, 0];
   puntos = {}; ultima = {}; puntos[k] = 7; ultima[k] = 11;
   resto.forEach((x, j) => { puntos[x] = rep[j]; ultima[x] = 10 - j; });
+  modo = "casa"; lista = PREGUNTAS; extras = {};
   i = PREGUNTAS.length; delibera();
 }
 function miraHash(){
